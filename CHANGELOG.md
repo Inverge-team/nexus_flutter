@@ -1,3 +1,25 @@
+## 1.15.2
+
+### Fixed — Full-width call screen while ringing
+- The built-in call screen was only as wide as its content until the call
+  connected, so the "Calling…" screen covered a narrow strip of the display
+  while the other person was being rung. It now always fills the screen. The
+  in-app IVR menu screen had the same problem and is fixed too.
+
+## 1.15.1
+
+### Fixed — Voice call stability
+- **One call per tap.** `placeCall` now ignores further calls while one is
+  being placed or is live (it returns the current call). A call button tapped
+  repeatedly while the first tap waited on the network used to start one call
+  per tap, leaving the extras open on the server.
+- **A failed call releases its leg.** When a call fails (media connect,
+  join or dial error, microphone refused) the SDK now hangs up its own leg on
+  the server, so the call ends there too and the other side stops ringing.
+- **One hang-up per call.** `hangup()` is idempotent while it is in progress —
+  the end button, the native call UI and the media engine firing together send
+  a single hang-up.
+
 ## 1.15.0
 
 ### Added — API-key application restrictions

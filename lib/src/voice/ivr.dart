@@ -57,7 +57,7 @@ class NexusIvrOverlay extends StatelessWidget {
       valueListenable: Nexus.instance.voice.ivr,
       builder: (context, s, _) {
         if (s == null) return const SizedBox.shrink();
-        return _IvrScreen(session: s);
+        return SizedBox.expand(child: _IvrScreen(session: s)); // full screen, not content-width
       },
     );
   }
