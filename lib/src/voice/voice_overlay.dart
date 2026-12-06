@@ -59,7 +59,10 @@ class _NexusVoiceOverlayState extends State<NexusVoiceOverlay> {
                 inboundRinging) {
               return const SizedBox.shrink();
             }
-            return _CallScreen(call: call);
+            // Fill the screen explicitly: in the Stack this gets LOOSE
+            // constraints, so the screen was only as wide as its content — while
+            // ringing (no control row yet) just the avatar/name width.
+            return SizedBox.expand(child: _CallScreen(call: call));
           },
         ),
         // In-app IVR menu (customer support). Mutually exclusive with a live call.

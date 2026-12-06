@@ -1,3 +1,11 @@
+## 1.15.2
+
+### Fixed — Full-width call screen while ringing
+- The built-in call screen was only as wide as its content until the call
+  connected, so the "Calling…" screen covered a narrow strip of the display
+  while the other person was being rung. It now always fills the screen. The
+  in-app IVR menu screen had the same problem and is fixed too.
+
 ## 1.15.1
 
 ### Fixed — Voice call stability
