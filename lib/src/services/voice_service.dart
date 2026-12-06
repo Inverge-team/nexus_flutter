@@ -60,6 +60,8 @@ class NexusVoice {
   Timer? _connectTimeout;
   static const Duration _connectTimeoutDuration = Duration(seconds: 12);
   String? _answeringSessionId; // guards against double-answering one call
+  bool _placing = false; // a placeCall is in flight — guards against double-dialing
+  String? _hangingUpSessionId; // guards against firing several hang-ups for one call
   // Sessions the other side just ended — so a racing answer (pilot hangs up as
   // the client taps answer) doesn't try to join a dead call and hang forever.
   final Set<String> _recentlyEnded = <String>{};
@@ -485,6 +487,11 @@ class NexusVoice {
 
   /// Place a call to [to] — a Nexus identity (app), a phone number (pstn) or a
   /// SIP URI. This device joins as a WebRTC leg; the control plane dials [to].
+  ///
+  /// One call at a time: while a call is being placed or is live, further
+  /// calls are ignored and the current call is returned — so a call button
+  /// tapped repeatedly (the first tap waits on the network) places ONE call,
+  /// not one orphaned call per tap.
   Future<NexusCall?> placeCall({
     required String to,
     VoiceEndpointType type = VoiceEndpointType.app,
@@ -494,6 +501,39 @@ class NexusVoice {
     String? callerAvatarUrl,
     bool record = false,
     Map<String, dynamic> metadata = const {},
+  }) async {
+    final active = current.value;
+    if (_placing || (active != null && !active.state.isTerminal)) {
+      NexusLog.info('voice: placeCall ignored — a call is already '
+          '${_placing ? 'being placed' : active!.state.name}');
+      return active;
+    }
+    _placing = true;
+    try {
+      return await _placeCall(
+        to: to,
+        type: type,
+        callerId: callerId,
+        displayName: displayName,
+        callerDisplayName: callerDisplayName,
+        callerAvatarUrl: callerAvatarUrl,
+        record: record,
+        metadata: metadata,
+      );
+    } finally {
+      _placing = false;
+    }
+  }
+
+  Future<NexusCall?> _placeCall({
+    required String to,
+    required VoiceEndpointType type,
+    required String? callerId,
+    required String? displayName,
+    required String? callerDisplayName,
+    required String? callerAvatarUrl,
+    required bool record,
+    required Map<String, dynamic> metadata,
   }) async {
     try {
       if (!await _ensureMicPermission()) return _fail(null, 'microphone_denied');
@@ -878,15 +918,23 @@ class NexusVoice {
   Future<void> hangup() async {
     final call = current.value;
     if (call == null || call.state.isTerminal) return;
-    await _guard(_engine.disconnect);
-    if (call.legId != null) {
-      await _post('/partner/voice/legs/hangup', {'legId': call.legId, 'reason': 'hangup'});
+    // The end button, the native call UI and the engine can all ask at once;
+    // hang up once (the call only turns terminal after the awaits below).
+    if (_hangingUpSessionId == call.sessionId) return;
+    _hangingUpSessionId = call.sessionId;
+    try {
+      await _guard(_engine.disconnect);
+      if (call.legId != null) {
+        await _post('/partner/voice/legs/hangup', {'legId': call.legId, 'reason': 'hangup'});
+      }
+      await _guard(() => _callKit.reportEnded(call.sessionId));
+      _dismissNativeCall(call.sessionId);
+      _markEnded(call.sessionId);
+      _set(call.copyWith(state: VoiceCallState.ended, endReason: 'hangup'));
+      _teardown();
+    } finally {
+      if (_hangingUpSessionId == call.sessionId) _hangingUpSessionId = null;
     }
-    await _guard(() => _callKit.reportEnded(call.sessionId));
-    _dismissNativeCall(call.sessionId);
-    _markEnded(call.sessionId);
-    _set(call.copyWith(state: VoiceCallState.ended, endReason: 'hangup'));
-    _teardown();
   }
 
   Future<void> setMuted(bool muted) async {
@@ -1057,6 +1105,11 @@ class NexusVoice {
   NexusCall? _fail(String? sessionId, String reason) {
     final call = current.value;
     if (call != null && call.sessionId == sessionId) {
+      // Release our leg on the server as well — otherwise the call stays open
+      // there (and the other side keeps ringing) until it is reaped.
+      if (call.legId != null && !call.state.isTerminal) {
+        unawaited(_post('/partner/voice/legs/hangup', {'legId': call.legId, 'reason': reason}));
+      }
       _set(call.copyWith(state: VoiceCallState.failed, endReason: reason));
     }
     unawaited(_guard(_engine.disconnect));
