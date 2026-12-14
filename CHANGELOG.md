@@ -1,3 +1,8 @@
+## 1.15.3
+
+### Fixed
+- Fix crash when a notification payload contains nested objects, arrays or nulls.
+
 ## 1.15.2
 
 ### Fixed — Full-width call screen while ringing

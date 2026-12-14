@@ -88,4 +88,6 @@ dependencies {
     implementation("com.google.android.play:integrity:1.6.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
+    // android.jar only stubs org.json on the JVM; the real one for jsonToCodec tests.
+    testImplementation("org.json:json:20240303")
 }

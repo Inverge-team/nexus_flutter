@@ -16,6 +16,8 @@ import android.os.Looper
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
+import android.util.Log
+import org.json.JSONArray
 import org.json.JSONObject
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -79,12 +81,7 @@ class NexusPlugin :
         ndk = NexusNdk(binding.applicationContext)
         recorder = NexusReplayRecorder(binding.applicationContext) { recordingId, events ->
             // Marshal batches back to Dart on the platform thread.
-            main.post {
-                channel.invokeMethod(
-                    "onReplayBatch",
-                    mapOf("recordingId" to recordingId, "events" to events),
-                )
-            }
+            emit("onReplayBatch", mapOf("recordingId" to recordingId, "events" to events))
         }
         // Bridge native Telecom call events (answer/reject/disconnect handled in
         // the ConnectionService WITHOUT opening the app) up to the Dart voice
@@ -205,8 +202,17 @@ class NexusPlugin :
         }
     }
 
-    private fun emitCall(method: String, callId: String) {
-        main.post { channel.invokeMethod(method, mapOf("callId" to callId)) }
+    private fun emitCall(method: String, callId: String) = emit(method, mapOf("callId" to callId))
+
+    /** Post an event to Dart. A value the codec can't encode is logged and dropped — never crashes the host app. */
+    private fun emit(method: String, args: Any?) {
+        main.post {
+            try {
+                channel.invokeMethod(method, args)
+            } catch (e: Throwable) {
+                Log.w(TAG, "dropped $method: ${e.message}")
+            }
+        }
     }
 
     override fun onMethodCall(call: MethodCall, result: Result) {
@@ -549,7 +555,7 @@ class NexusPlugin :
 
     private fun deliverLink(url: String) {
         if (linksLive) {
-            main.post { channel.invokeMethod("onLinkOpened", url) }
+            emit("onLinkOpened", url)
         } else {
             pendingLinks.add(url)
         }
@@ -622,7 +628,7 @@ class NexusPlugin :
         if (payload != null) {
             try {
                 val obj = JSONObject(payload)
-                for (key in obj.keys()) map[key] = obj.get(key)
+                for (key in obj.keys()) map[key] = jsonToCodec(obj.opt(key))
             } catch (_: Throwable) { /* not JSON — forward action only */ }
         }
         if (actionId != null) map["nexus_action_id"] = actionId
@@ -631,7 +637,7 @@ class NexusPlugin :
         intent.removeExtra(EXTRA_ACTION_ID)
         intent.removeExtra(EXTRA_ACTION_URL)
         if (tapsLive) {
-            main.post { channel.invokeMethod("onNotificationTap", map) }
+            emit("onNotificationTap", map)
         } else {
             pendingTaps.add(map)
         }
@@ -655,7 +661,7 @@ class NexusPlugin :
         val callId = intent?.getStringExtra(net.inverge.nexus.voice.NexusVoiceManager.EXTRA_ANSWER_CALL_ID)
             ?: return
         intent.removeExtra(net.inverge.nexus.voice.NexusVoiceManager.EXTRA_ANSWER_CALL_ID)
-        main.post { channel.invokeMethod("onCallAnswer", mapOf("callId" to callId)) }
+        emitCall("onCallAnswer", callId)
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
@@ -737,5 +743,21 @@ class NexusPlugin :
         const val LINK_PREFS = "nexus_links"
         const val LINK_HOSTS = "hosts"
         const val DEFAULT_LINK_HOST = "services.inverge.net"
+        const val TAG = "NexusPlugin"
     }
+}
+
+/**
+ * org.json values -> types Flutter's StandardMessageCodec can encode:
+ * JSONObject -> HashMap, JSONArray -> ArrayList, JSONObject.NULL -> null, other
+ * numbers -> Int/Double. Anything unexpected becomes its string form rather than throwing.
+ */
+internal fun jsonToCodec(value: Any?): Any? = when (value) {
+    null, JSONObject.NULL -> null
+    is String, is Boolean, is Int, is Long, is Double -> value
+    is Short, is Byte -> (value as Number).toInt()
+    is Number -> value.toDouble() // Float, BigDecimal (JVM org.json), BigInteger
+    is JSONObject -> HashMap<String, Any?>().also { m -> for (k in value.keys()) m[k] = jsonToCodec(value.opt(k)) }
+    is JSONArray -> ArrayList<Any?>(value.length()).also { l -> for (i in 0 until value.length()) l.add(jsonToCodec(value.opt(i))) }
+    else -> value.toString()
 }

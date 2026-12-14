@@ -105,6 +105,7 @@ public class NexusCrashReporter {
     }
 
     private Object unwrap(Object v) throws Exception {
+        if (v == JSONObject.NULL) return null; // the codec can't encode JSONObject.NULL
         if (v instanceof JSONObject) return toMap((JSONObject) v);
         if (v instanceof JSONArray) {
             final JSONArray a = (JSONArray) v;
