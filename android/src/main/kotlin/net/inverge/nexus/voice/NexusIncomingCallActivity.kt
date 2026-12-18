@@ -21,6 +21,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import net.inverge.nexus.R
+import net.inverge.nexus.NexusStrings
 
 /**
  * The native incoming-call screen shown over the lock screen (full-screen intent
@@ -51,7 +52,7 @@ class NexusIncomingCallActivity : Activity() {
         callId = intent.getStringExtra(EXTRA_CALL_ID).orEmpty()
         val from = intent.getStringExtra(EXTRA_FROM).orEmpty()
         val name = (intent.getStringExtra(EXTRA_NAME)?.takeIf { it.isNotBlank() }
-            ?: from.takeIf { it.isNotBlank() } ?: "Unknown caller")
+            ?: from.takeIf { it.isNotBlank() } ?: NexusStrings.unknownCaller(this))
         avatarUrl = intent.getStringExtra(EXTRA_AVATAR)?.takeIf { it.isNotBlank() }
 
         current = this
@@ -89,7 +90,7 @@ class NexusIncomingCallActivity : Activity() {
 
         // Top eyebrow label
         col.addView(TextView(this).apply {
-            text = "INCOMING CALL"
+            text = NexusStrings.incomingCall(this@NexusIncomingCallActivity).uppercase()
             setTextColor(faint)
             textSize = 13f
             letterSpacing = 0.28f
@@ -204,9 +205,9 @@ class NexusIncomingCallActivity : Activity() {
             clipChildren = false
             clipToPadding = false
         }
-        row.addView(actionButton("Decline", declineRed, R.drawable.nexus_ic_call_end) { decline() })
+        row.addView(actionButton(NexusStrings.decline(this@NexusIncomingCallActivity), declineRed, R.drawable.nexus_ic_call_end) { decline() })
         row.addView(spacer(weight = 1f, horizontal = true))
-        val answer = actionButton("Answer", answerGreen, R.drawable.nexus_ic_call) { answer() }
+        val answer = actionButton(NexusStrings.answer(this@NexusIncomingCallActivity), answerGreen, R.drawable.nexus_ic_call) { answer() }
         row.addView(answer)
         // Gently pulse the answer button to invite the tap.
         (answer.getChildAt(0))?.let { breathe(it) }

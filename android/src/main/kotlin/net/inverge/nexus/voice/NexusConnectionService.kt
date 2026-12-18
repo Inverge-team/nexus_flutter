@@ -7,6 +7,7 @@ import android.telecom.ConnectionService
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import androidx.annotation.RequiresApi
+import net.inverge.nexus.NexusStrings
 
 /**
  * Self-managed Telecom [ConnectionService]. Android instantiates this (in the
@@ -32,7 +33,7 @@ class NexusConnectionService : ConnectionService() {
         val connection = NexusConnection(applicationContext, callId, from, name, avatar)
         connection.setAddress(request?.address, TelecomManager.PRESENTATION_ALLOWED)
         connection.setCallerDisplayName(
-            name ?: from.ifEmpty { "Incoming call" },
+            name ?: from.ifEmpty { NexusStrings.incomingCall(applicationContext) },
             TelecomManager.PRESENTATION_ALLOWED,
         )
         connection.connectionCapabilities = Connection.CAPABILITY_MUTE or

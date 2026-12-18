@@ -10,6 +10,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.os.Build
+import net.inverge.nexus.NexusStrings
 
 /**
  * The visible incoming-call UI for a self-managed call. The OS does NOT draw one
@@ -23,8 +24,8 @@ object NexusCallNotification {
 
     fun show(context: Context, callId: String, from: String, displayName: String?, avatarUrl: String? = null) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        ensureChannel(nm)
-        val name = displayName?.takeIf { it.isNotEmpty() } ?: from.ifEmpty { "Incoming call" }
+        ensureChannel(context, nm)
+        val name = displayName?.takeIf { it.isNotEmpty() } ?: from.ifEmpty { NexusStrings.incomingCall(context) }
 
         val answer = action(context, NexusCallActionReceiver.ACTION_ANSWER, callId, 1)
         val decline = action(context, NexusCallActionReceiver.ACTION_DECLINE, callId, 2)
@@ -60,7 +61,7 @@ object NexusCallNotification {
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle(name)
-            .setContentText("Incoming call")
+            .setContentText(NexusStrings.incomingCall(context))
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
             .setAutoCancel(false)
@@ -73,8 +74,8 @@ object NexusCallNotification {
         } else {
             // Pre-12: prominent heads-up with explicit Answer/Decline actions.
             builder.setPriority(Notification.PRIORITY_MAX)
-            builder.addAction(android.R.drawable.sym_action_call, "Answer", answer)
-            builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "Decline", decline)
+            builder.addAction(android.R.drawable.sym_action_call, NexusStrings.answer(context), answer)
+            builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, NexusStrings.decline(context), decline)
         }
         // Never let a notification failure crash the app (some OEMs are strict).
         try {
@@ -111,8 +112,8 @@ object NexusCallNotification {
      *  caller hung up before we answered, exactly like a native missed call. */
     fun showMissed(context: Context, callId: String, from: String, displayName: String?, avatarUrl: String? = null) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        ensureMissedChannel(nm)
-        val name = displayName?.takeIf { it.isNotEmpty() } ?: from.ifEmpty { "Unknown caller" }
+        ensureMissedChannel(context, nm)
+        val name = displayName?.takeIf { it.isNotEmpty() } ?: from.ifEmpty { NexusStrings.unknownCaller(context) }
         // A missed call is not time-critical — a brief blocking fetch is fine here.
         val avatar =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) loadCircularBitmap(context, avatarUrl, 2500) else null
@@ -132,7 +133,7 @@ object NexusCallNotification {
         val builder = Notification.Builder(context, MISSED_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_missed_call)
             .setContentTitle(name)
-            .setContentText("Missed call")
+            .setContentText(NexusStrings.missedCall(context))
             .setCategory(Notification.CATEGORY_MISSED_CALL)
             .setAutoCancel(true)
             .setShowWhen(true)
@@ -169,11 +170,11 @@ object NexusCallNotification {
 
     private fun missedId(callId: String) = callId.hashCode() xor 0x4D495353 // "MISS"
 
-    private fun ensureMissedChannel(nm: NotificationManager) {
+    private fun ensureMissedChannel(context: Context, nm: NotificationManager) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         // HIGH so OEMs (MIUI) actually surface it — a missed call should be seen.
-        val ch = NotificationChannel(MISSED_CHANNEL_ID, "Missed calls", NotificationManager.IMPORTANCE_HIGH)
-        ch.description = "Missed voice calls"
+        val ch = NotificationChannel(MISSED_CHANNEL_ID, NexusStrings.missedCallsChannel(context), NotificationManager.IMPORTANCE_HIGH)
+        ch.description = NexusStrings.missedCallsChannelDescription(context)
         ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         nm.createNotificationChannel(ch)
     }
@@ -187,10 +188,10 @@ object NexusCallNotification {
         return PendingIntent.getBroadcast(context, callId.hashCode() * 10 + req, i, flags)
     }
 
-    private fun ensureChannel(nm: NotificationManager) {
+    private fun ensureChannel(context: Context, nm: NotificationManager) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val ch = NotificationChannel(CHANNEL_ID, "Incoming calls", NotificationManager.IMPORTANCE_HIGH)
-        ch.description = "Incoming voice calls"
+        val ch = NotificationChannel(CHANNEL_ID, NexusStrings.incomingCallsChannel(context), NotificationManager.IMPORTANCE_HIGH)
+        ch.description = NexusStrings.incomingCallsChannelDescription(context)
         ch.setShowBadge(false)
         ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         nm.createNotificationChannel(ch)

@@ -90,6 +90,12 @@ export 'src/inapp/inapp_overlay.dart' show NexusInAppOverlay, NexusInAppBuilder;
 // Advanced: native platform surface (device info + replay capture).
 // DocStore — the document database.
 export 'src/docstore/docstore.dart' show NexusDocStore;
+export 'src/chat/chat_client.dart' show NexusChat;
+export 'src/chat/chat_view.dart' show NexusChatScreen, NexusChatView, NexusChatTicket, NexusChatTheme, NexusChatStrings;
+export 'l10n/nexus_localizations.dart' show NexusLocalizations;
+export 'src/l10n.dart' show NexusText;
+export 'src/chat/chat_models.dart'
+    show ChatIdentity, ChatConnection, TeamStatus, ChatUser, ChatMember, ChatThread, ChatFile, ChatEvent, PendingMessage, ChatException;
 export 'src/docstore/client.dart' show DocStoreOptions, DocStoreException, DocStoreTokenProvider;
 export 'src/docstore/api.dart'
     show DocStore, CollectionReference, DocumentReference, Query, DocumentSnapshot, QuerySnapshot, DocumentChange, DocumentChangeType, DocumentVersion, FieldValue, Filter, AggregateField, AggregateGroup, WriteBatch, Transaction;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../nexus.dart';
 import '../services/voice_service.dart';
+import '../l10n.dart';
 
 /// State of an in-app IVR (visual phone-tree) session. The caller sees the
 /// current [prompt]; when [awaitingInput] is true a keypad is shown and each
@@ -90,8 +91,8 @@ class _IvrScreen extends StatelessWidget {
                   child: SingleChildScrollView(
                     child: Text(
                       connecting
-                          ? 'Connecting you to an agent…'
-                          : session.prompt ?? (ended ? 'Thanks for calling.' : '…'),
+                          ? NexusText.of(context).ivrConnectingAgent
+                          : session.prompt ?? (ended ? NexusText.of(context).ivrThanks : '…'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white, fontSize: 20, height: 1.4),
                     ),
@@ -106,7 +107,7 @@ class _IvrScreen extends StatelessWidget {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => v.endIvr(),
-                child: Text(ended ? 'Close' : 'Cancel', style: const TextStyle(color: Colors.white70, fontSize: 16)),
+                child: Text(ended ? NexusText.of(context).ivrClose : NexusText.of(context).ivrCancel, style: const TextStyle(color: Colors.white70, fontSize: 16)),
               ),
             ],
           ),

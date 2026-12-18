@@ -11,6 +11,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Every text the SDK shows (ARB files in lib/l10n, generated with `flutter gen-l10n`).
+  flutter_localizations:
+    sdk: flutter
+  intl: '>=0.19.0 <1.0.0'
   flutter_web_plugins:
     sdk: flutter
   web: ^1.1.1
@@ -36,6 +40,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Generates NexusLocalizations from lib/l10n/*.arb (see l10n.yaml).
+  generate: true
   # This section identifies this Flutter project as a plugin project.
   # The 'pluginClass' specifies the class (in Java, Kotlin, Swift, Objective-C, etc.)
   # which should be registered in the plugin registry. This is required for

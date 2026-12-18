@@ -29,7 +29,7 @@ void main() {
     expect(s.questions[0].type, 'nps');
     expect(s.questions[0].required, isTrue);
     expect(s.questions[1].choices.map((c) => c.value), ['fast', 'slow']);
-    expect(s.thankYouMessage, 'Cheers!');
+    expect(s.customThankYouMessage, 'Cheers!');
     expect(s.showProgressBar, isTrue); // default
   });
 

@@ -6,6 +6,8 @@ import '../nexus.dart';
 import '../services/voice_service.dart';
 import 'ivr.dart';
 import 'voice_models.dart';
+import '../l10n.dart';
+import '../../l10n/nexus_localizations.dart';
 
 /// The SDK's built-in, auto-shown call screen. Renders full-screen whenever
 /// there is an active call (`Nexus.instance.voice.current`) — outbound and
@@ -76,38 +78,38 @@ class _CallScreen extends StatelessWidget {
   const _CallScreen({required this.call});
   final NexusCall call;
 
-  String get _title => call.remoteName ?? call.remoteAddress ?? 'Call';
+  String _title(NexusLocalizations t) => call.remoteName ?? call.remoteAddress ?? t.voiceCall;
 
-  String get _status {
+  String _status(NexusLocalizations t) {
     switch (call.state) {
       case VoiceCallState.connecting:
-        return 'Connecting…';
+        return t.voiceConnecting;
       case VoiceCallState.ringing:
-        return call.direction == VoiceCallDirection.inbound ? 'Incoming call' : 'Ringing…';
+        return call.direction == VoiceCallDirection.inbound ? t.voiceIncomingCall : t.voiceRinging;
       case VoiceCallState.connected:
-        return _duration();
+        return _duration(t);
       case VoiceCallState.onHold:
-        return 'On hold';
+        return t.voiceOnHold;
       case VoiceCallState.reconnecting:
-        return 'Reconnecting…';
+        return t.voiceReconnecting;
       case VoiceCallState.rejected:
-        return call.endReason == 'busy' ? 'Busy' : 'Declined';
+        return call.endReason == 'busy' ? t.voiceBusy : t.voiceDeclined;
       case VoiceCallState.cancelled:
-        return 'Call cancelled';
+        return t.voiceCancelled;
       case VoiceCallState.timeout:
-        return 'No answer';
+        return t.voiceNoAnswer;
       case VoiceCallState.failed:
-        return 'Call failed';
+        return t.voiceFailed;
       case VoiceCallState.ended:
-        return 'Call ended';
+        return t.voiceEnded;
       default:
         return '';
     }
   }
 
-  String _duration() {
+  String _duration(NexusLocalizations t) {
     final start = call.connectedAt;
-    if (start == null) return 'Connected';
+    if (start == null) return t.voiceConnected;
     final s = DateTime.now().difference(start).inSeconds;
     final m = (s ~/ 60).toString().padLeft(2, '0');
     final ss = (s % 60).toString().padLeft(2, '0');
@@ -116,6 +118,7 @@ class _CallScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = NexusText.of(context);
     final v = Nexus.instance.voice;
     final ringingInbound = call.state == VoiceCallState.ringing && call.direction == VoiceCallDirection.inbound;
     final active = call.state.isActive;
@@ -135,20 +138,20 @@ class _CallScreen extends StatelessWidget {
                   ? NetworkImage(call.remoteAvatar!)
                   : null,
               child: Text(
-                _title.isNotEmpty ? _title.characters.first.toUpperCase() : '?',
+                _title(t).isNotEmpty ? _title(t).characters.first.toUpperCase() : '?',
                 style: const TextStyle(fontSize: 40, color: Colors.white),
               ),
             ),
             const SizedBox(height: 20),
-            Text(_title, style: const TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.w600)),
+            Text(_title(t), style: const TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text(_status, style: const TextStyle(fontSize: 15, color: Colors.white70)),
+            Text(_status(t), style: const TextStyle(fontSize: 15, color: Colors.white70)),
             if (call.quality?.mos != null && active) ...[
               const SizedBox(height: 6),
-              Text('Audio ${_quality(call.quality!.mos!)}', style: const TextStyle(fontSize: 12, color: Colors.white38)),
+              Text(t.voiceAudioQuality(_quality(t, call.quality!.mos!)), style: const TextStyle(fontSize: 12, color: Colors.white38)),
             ],
             const Spacer(),
-            if (active) _controls(v),
+            if (active) _controls(v, t),
             const SizedBox(height: 28),
             ringingInbound ? _answerRow(v) : _hangupButton(v),
             const SizedBox(height: 40),
@@ -158,18 +161,25 @@ class _CallScreen extends StatelessWidget {
     );
   }
 
-  String _quality(double mos) =>
-      mos >= 4.2 ? 'excellent' : mos >= 4.0 ? 'good' : mos >= 3.6 ? 'fair' : mos >= 3.1 ? 'poor' : 'bad';
+  String _quality(NexusLocalizations t, double mos) => mos >= 4.2
+      ? t.voiceQualityExcellent
+      : mos >= 4.0
+          ? t.voiceQualityGood
+          : mos >= 3.6
+              ? t.voiceQualityFair
+              : mos >= 3.1
+                  ? t.voiceQualityPoor
+                  : t.voiceQualityBad;
 
-  Widget _controls(NexusVoice v) {
+  Widget _controls(NexusVoice v, NexusLocalizations t) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _round(icon: call.muted ? Icons.mic_off : Icons.mic, label: 'Mute', on: call.muted, onTap: () => v.setMuted(!call.muted)),
+        _round(icon: call.muted ? Icons.mic_off : Icons.mic, label: t.voiceMute, on: call.muted, onTap: () => v.setMuted(!call.muted)),
         const SizedBox(width: 28),
-        _round(icon: Icons.volume_up, label: 'Speaker', on: call.speakerphone, onTap: () => v.setSpeakerphone(!call.speakerphone)),
+        _round(icon: Icons.volume_up, label: t.voiceSpeaker, on: call.speakerphone, onTap: () => v.setSpeakerphone(!call.speakerphone)),
         const SizedBox(width: 28),
-        _round(icon: Icons.pause, label: 'Hold', on: call.onHold, onTap: () => v.setHold(!call.onHold)),
+        _round(icon: Icons.pause, label: t.voiceHold, on: call.onHold, onTap: () => v.setHold(!call.onHold)),
       ],
     );
   }

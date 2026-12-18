@@ -588,4 +588,13 @@ class MethodChannelNexus extends NexusPlatform {
       await methodChannel.invokeMethod<void>('pushAuthDismiss', {'id': ?id, 'cid': ?cid});
     } catch (_) {}
   }
+
+  @override
+  Future<void> setLocale(String languageCode) async {
+    try {
+      await methodChannel.invokeMethod('setLocale', {'languageCode': languageCode});
+    } catch (_) {
+      // Older native side or no plugin (tests, web): native texts stay in the phone's language.
+    }
+  }
 }

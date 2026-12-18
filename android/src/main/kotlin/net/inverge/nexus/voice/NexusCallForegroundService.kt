@@ -13,6 +13,7 @@ import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor.DartEntrypoint
 import io.flutter.plugin.common.MethodChannel
+import net.inverge.nexus.NexusStrings
 
 /**
  * Foreground service that hosts a HEADLESS FlutterEngine to connect call media
@@ -62,12 +63,12 @@ class NexusCallForegroundService : Service() {
     private fun startForegroundNotification() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ch = NotificationChannel(CHANNEL_ID, "Ongoing call", NotificationManager.IMPORTANCE_LOW)
+            val ch = NotificationChannel(CHANNEL_ID, NexusStrings.ongoingCall(this), NotificationManager.IMPORTANCE_LOW)
             ch.setShowBadge(false)
             nm.createNotificationChannel(ch)
         }
         val notification: Notification = Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("Ongoing call")
+            .setContentTitle(NexusStrings.ongoingCall(this))
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setOngoing(true)
             .build()

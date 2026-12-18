@@ -23,7 +23,7 @@ enum NexusCallNotification {
     guard !callId.isEmpty else { return }
     let name = (displayName?.isEmpty == false)
       ? displayName!
-      : (from.isEmpty ? "Unknown caller" : from)
+      : (from.isEmpty ? NexusStrings.unknownCaller : from)
 
     let center = UNUserNotificationCenter.current()
     center.getNotificationSettings { settings in
@@ -33,7 +33,7 @@ enum NexusCallNotification {
 
       let content = UNMutableNotificationContent()
       content.title = name
-      content.body = "Missed call"
+      content.body = NexusStrings.missedCall
       content.categoryIdentifier = categoryId
       content.userInfo = [
         "type": "missed_call",

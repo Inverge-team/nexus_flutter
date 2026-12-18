@@ -1,0 +1,10 @@
+# Every text the SDK shows (Dart UI AND the native call screen / notifications).
+# Add a language: see lib/l10n/README.md. After editing an ARB file run:
+#   flutter gen-l10n && dart run tool/gen_native_strings.dart
+arb-dir: lib/l10n
+template-arb-file: nexus_en.arb
+output-localization-file: nexus_localizations.dart
+output-class: NexusLocalizations
+preferred-supported-locales: ['en']
+nullable-getter: false
+untranslated-messages-file: lib/l10n/untranslated.json

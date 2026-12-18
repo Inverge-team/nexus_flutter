@@ -61,7 +61,7 @@ struct NexusLAModel {
 
   var title: String? {
     if let t = state.title { return t }
-    if isCanceled { return resolve(template?.canceled?.title) ?? "Canceled" }
+    if isCanceled { return resolve(template?.canceled?.title) ?? NexusLAStrings.canceled }
     return resolve(currentStep?.title) ?? resolve(template?.title) ?? state.status
   }
   var subtitle: String? { state.subtitle ?? resolve(currentStep?.subtitle) ?? resolve(template?.subtitle) }

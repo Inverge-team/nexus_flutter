@@ -111,7 +111,7 @@ class NexusErrors {
       final stack = c['stack'];
       await _send(
         type: (c['type'] as String?) ?? 'NativeCrash',
-        message: (c['message'] as String?) ?? 'Native crash',
+        message: (c['message'] as String?) ?? 'Native crash', // l10n-ignore: crash report sent to the backend, never shown
         frames: stack is List ? stack : _parseStack('${stack ?? ''}'),
         handled: false,
         level: 'fatal',

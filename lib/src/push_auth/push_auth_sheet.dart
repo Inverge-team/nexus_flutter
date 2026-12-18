@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../nexus.dart';
 import 'push_auth_service.dart';
+import '../l10n.dart';
 
 /// The built-in approval sheet: one screen per method (tap, match the number,
 /// code display), the request details, where it came from, a live expiry
@@ -98,11 +99,11 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
       if (!mounted) return;
       setState(() => _error = switch (e.code) {
             'cancelled' => null, // the user closed the biometric prompt — stay on the sheet
-            'key_invalidated' => 'Your fingerprints or face changed since this phone was set up. Set it up again to keep approving.',
-            'lockout' => 'Too many attempts. Unlock your phone with its PIN, then try again.',
-            'challenge_not_pending' => 'This request was already answered or has expired.',
-            'network' => 'No connection. Check your internet and try again.',
-            _ => 'Something went wrong (${e.reason ?? e.code}).',
+            'key_invalidated' => NexusText.of(context).pushAuthKeyInvalidated,
+            'lockout' => NexusText.of(context).pushAuthLockout,
+            'challenge_not_pending' => NexusText.of(context).pushAuthAlreadyAnswered,
+            'network' => NexusText.of(context).pushAuthNoConnection,
+            _ => NexusText.of(context).pushAuthSomethingWrong(e.reason ?? e.code),
           });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -122,9 +123,9 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
           Row(children: [
             Icon(Icons.verified_user_outlined, color: t.colorScheme.primary),
             const SizedBox(width: 10),
-            Expanded(child: Text(widget.appName != null ? 'Sign in to ${widget.appName}?' : 'Is this you?', style: t.textTheme.titleLarge)),
+            Expanded(child: Text(widget.appName != null ? NexusText.of(context).pushAuthSignInTo(widget.appName!) : NexusText.of(context).pushAuthIsThisYou, style: t.textTheme.titleLarge)),
             if (_code == null)
-              Text(left.isNegative ? 'expired' : '${left.inMinutes}:${(left.inSeconds % 60).toString().padLeft(2, '0')}',
+              Text(left.isNegative ? NexusText.of(context).pushAuthExpired : '${left.inMinutes}:${(left.inSeconds % 60).toString().padLeft(2, '0')}',
                   style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.outline, fontFeatures: const [FontFeature.tabularFigures()])),
           ]),
           const SizedBox(height: 14),
@@ -160,7 +161,7 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
               child: Text(_error!, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.error)),
             ),
           if (!r.isSupported)
-            Text('This request needs a newer version of the app. Update it, then try again.', style: t.textTheme.bodyMedium)
+            Text(NexusText.of(context).pushAuthUpdateApp, style: t.textTheme.bodyMedium)
           else if (_code != null)
             _codeView(t)
           else
@@ -170,7 +171,7 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
             TextButton.icon(
               onPressed: _busy ? null : () => _run(() => r.deny(fraud: true)),
               icon: Icon(Icons.report_outlined, color: t.colorScheme.error),
-              label: Text('This wasn’t me', style: TextStyle(color: t.colorScheme.error)),
+              label: Text(NexusText.of(context).pushAuthNotMe, style: TextStyle(color: t.colorScheme.error)),
             ),
           ],
         ],
@@ -183,7 +184,7 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
       case 'number_match':
         if (r.numberEntry == 'type') {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Enter the number shown on your screen', style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
+            Text(NexusText.of(context).pushAuthEnterNumber, style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
             const SizedBox(height: 10),
             TextField(
               controller: _typed,
@@ -199,12 +200,12 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _busy || _typed.text.length != r.numberDigits ? null : () => _run(() => r.approve(number: _typed.text)),
-              child: const Text('Approve'),
+              child: Text(NexusText.of(context).pushAuthApprove),
             ),
           ]);
         }
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Tap the number shown on your screen', style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
+          Text(NexusText.of(context).pushAuthTapNumber, style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
           const SizedBox(height: 12),
           Row(children: [
             for (final n in r.numberChoices)
@@ -220,11 +221,11 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
               ),
           ]),
           const SizedBox(height: 10),
-          TextButton(onPressed: _busy ? null : () => _run(() => r.deny()), child: const Text('None of these — deny')),
+          TextButton(onPressed: _busy ? null : () => _run(() => r.deny()), child: Text(NexusText.of(context).pushAuthNoneDeny)),
         ]);
       case 'code_display':
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Approve to see a code, then type it on your screen.', style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
+          Text(NexusText.of(context).pushAuthApproveToSeeCode, style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
           const SizedBox(height: 12),
           _approveDeny(),
         ]);
@@ -234,12 +235,12 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
   }
 
   Widget _approveDeny() => Row(children: [
-        Expanded(child: OutlinedButton(onPressed: _busy ? null : () => _run(() => r.deny()), child: const Text('Deny'))),
+        Expanded(child: OutlinedButton(onPressed: _busy ? null : () => _run(() => r.deny()), child: Text(NexusText.of(context).pushAuthDeny))),
         const SizedBox(width: 12),
         Expanded(
           child: FilledButton(
             onPressed: _busy ? null : () => _run(() => r.approve()),
-            child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Approve'),
+            child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(NexusText.of(context).pushAuthApprove),
           ),
         ),
       ]);
@@ -248,7 +249,7 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
     final code = _code!;
     final spaced = code.length == 6 ? '${code.substring(0, 3)} ${code.substring(3)}' : code;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Type this code on your screen', style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
+      Text(NexusText.of(context).pushAuthTypeCode, style: t.textTheme.bodyMedium, textAlign: TextAlign.center),
       const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.symmetric(vertical: 18),
@@ -256,7 +257,7 @@ class _NexusPushAuthSheetState extends State<NexusPushAuthSheet> {
         child: Text(spaced, textAlign: TextAlign.center, style: t.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold, letterSpacing: 6)),
       ),
       const SizedBox(height: 12),
-      FilledButton.tonal(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
+      FilledButton.tonal(onPressed: () => Navigator.of(context).pop(), child: Text(NexusText.of(context).pushAuthDone)),
     ]);
   }
 }

@@ -52,6 +52,10 @@ public class NexusPlugin: NSObject, FlutterPlugin {
     switch call.method {
     case "getPlatformVersion":
       result("iOS " + UIDevice.current.systemVersion)
+    case "setLocale":
+      // The app's language for native texts (missed-call notification, Face ID prompt) — from NexusText.
+      if let code = (call.arguments as? [String: Any])?["languageCode"] as? String { NexusStrings.setLanguage(code) }
+      result(nil)
     case "deviceInfo":
       result(deviceInfo())
     case "startReplay":

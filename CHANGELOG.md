@@ -1,3 +1,29 @@
+## Unreleased
+
+### Added — Live Chat
+- `Nexus.instance.chat()` (`NexusChat`): support conversations and chats
+  between your users, with a persisted outbox, gap-free sync and live updates.
+- `Nexus.instance.openChat(...)` opens a ready-made chat screen
+  (`NexusChatScreen`), with an optional call button (`onCall`). Build your own
+  with `NexusChatView`.
+
+### Added — Every text is translated
+- All texts the SDK shows (chat, surveys, call screen, phone menu, sign-in
+  approvals, in-app close button, notification channel names, and the native
+  Android/iOS call screen and call notifications) now come from ARB files in
+  `lib/l10n/`: English, Arabic, Kurdish (Sorani) and Persian. Other languages
+  fall back to English. See `lib/l10n/README.md` to add one.
+- `NexusLocalizations` (with a `delegate`) and `NexusText` are exported.
+- `Nexus.instance.setLocale(locale)` hands your app's language to the native
+  call screen and notifications. SDK screens follow your app's locale on their own.
+
+### Changed
+- `NexusSurvey.thankYouMessage` is deprecated. Use `customThankYouMessage`
+  (the survey's own text, or `null`), then fall back to the translated
+  `NexusText.of(context).surveyThanks`.
+- `NexusPushAuth.enroll(promptTitle:)` and the notification defaults are now
+  translated when you don't pass your own text.
+
 ## 1.15.3
 
 ### Fixed

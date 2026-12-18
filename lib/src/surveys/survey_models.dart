@@ -128,8 +128,13 @@ class NexusSurvey {
   String? get position => appearance['position'] as String?;
   String? get primaryColorHex => appearance['primaryColor'] as String?;
   String? get thankYouTitle => appearance['thankYouTitle'] as String?;
-  String get thankYouMessage =>
-      (appearance['thankYouMessage'] as String?) ?? 'Thanks for your feedback!';
+  /// The survey's own thank-you text, when the survey sets one.
+  String? get customThankYouMessage => appearance['thankYouMessage'] as String?;
+
+  /// The survey's own thank-you text, or `''`. The SDK's default text is
+  /// translated, so it is chosen by the UI (`NexusLocalizations.surveyThanks`).
+  @Deprecated('Use customThankYouMessage ?? NexusText.of(context).surveyThanks')
+  String get thankYouMessage => customThankYouMessage ?? '';
   bool get showThankYou => appearance['showThankYou'] as bool? ?? true;
   bool get showProgressBar => appearance['showProgressBar'] as bool? ?? true;
   String? get submitButtonText => appearance['submitButtonText'] as String?;

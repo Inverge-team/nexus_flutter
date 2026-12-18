@@ -20,6 +20,7 @@ import '../voice/ivr.dart';
 import '../voice/livekit_engine.dart';
 import '../voice/voice_engine.dart';
 import '../voice/voice_models.dart';
+import '../l10n.dart';
 
 /// Nexus Voice — the client calling API. Talks to the Voice control plane
 /// (`/partner/voice/*`), drives a pluggable [NexusVoiceEngine] for media and an
@@ -896,12 +897,12 @@ class NexusVoice {
         }
         break;
       case 'no_agents':
-        ivr.value = NexusIvrSession(sessionId: sessionId, prompt: 'All agents are busy right now. Please try again later.', status: NexusIvrStatus.ended, endedReason: 'no_agents');
+        ivr.value = NexusIvrSession(sessionId: sessionId, prompt: NexusText.current.ivrAgentsBusy, status: NexusIvrStatus.ended, endedReason: 'no_agents');
         break;
       case 'voicemail':
         // Voicemail recording needs the media plane's egress + storage (not yet
         // enabled) — surface the prompt and end for now.
-        ivr.value = NexusIvrSession(sessionId: sessionId, prompt: (inst['text'] as String?) ?? 'Please try again later.', status: NexusIvrStatus.ended, endedReason: 'voicemail_unavailable');
+        ivr.value = NexusIvrSession(sessionId: sessionId, prompt: (inst['text'] as String?) ?? NexusText.current.ivrTryLater, status: NexusIvrStatus.ended, endedReason: 'voicemail_unavailable');
         break;
       case 'hangup':
       case 'ended':

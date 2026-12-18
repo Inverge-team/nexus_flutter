@@ -218,6 +218,13 @@ class NexusPlugin :
     override fun onMethodCall(call: MethodCall, result: Result) {
         when (call.method) {
             "getPlatformVersion" -> result.success("Android ${Build.VERSION.RELEASE}")
+            // The app's language for native texts (call screen, call notifications) — from NexusText.
+            "setLocale" -> {
+                val code = call.argument<String>("languageCode")
+                val ctx = appContext
+                if (code != null && ctx != null) NexusStrings.setLanguage(ctx, code)
+                result.success(null)
+            }
             "deviceInfo" -> result.success(deviceInfo())
             "startReplay" -> {
                 recorder?.start(call.argument<String>("recordingId") ?: "")
