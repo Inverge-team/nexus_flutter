@@ -12,6 +12,7 @@ import '../http_client.dart';
 import '../identity.dart';
 import '../logging.dart';
 import 'live_activity_service.dart';
+import '../l10n.dart';
 
 /// A notification open (or action-button tap) surfaced to the app.
 class NexusPushOpen {
@@ -337,8 +338,10 @@ Future<void> nexusPushBackgroundHandler(RemoteMessage message) async {
 Future<void> renderNexusAndroidNotification(
   RemoteMessage message, {
   String channelId = 'nexus_default',
-  String channelName = 'Notifications',
+  String? channelName,
 }) async {
+  // Default channel name in the app's / phone's language (this also runs in the background isolate).
+  channelName ??= NexusText.current.pushChannel;
   final n = message.notification;
   final data = message.data;
   // Live Activity data message → drive the live ongoing notification instead.

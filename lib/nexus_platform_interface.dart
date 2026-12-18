@@ -33,6 +33,10 @@ abstract class NexusPlatform extends PlatformInterface {
   /// Stop native session-replay capture.
   Future<void> stopReplay() async {}
 
+  /// The app's language (a supported code like `en`, `ar`, `ckb`, `fa`) for
+  /// texts the native side shows: the call screen and call notifications.
+  Future<void> setLocale(String languageCode) async {}
+
   /// Register a sink for batches of replay events pushed up from native.
   void onReplayBatch(
     void Function(String recordingId, List<Object?> events) sink,

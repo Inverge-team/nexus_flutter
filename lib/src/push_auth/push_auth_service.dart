@@ -15,6 +15,7 @@ import '../shield/jose.dart';
 import 'api.dart';
 import 'canonical.dart';
 import 'methods.dart';
+import '../l10n.dart';
 
 export 'api.dart' show NexusPushAuthException;
 
@@ -225,7 +226,8 @@ class NexusPushAuth {
   /// Enroll this phone for the identity your server minted [token] for. Shows
   /// the biometric / device-credential prompt once (to prove the approval key
   /// works). Replaces any earlier enrollment on this device.
-  Future<NexusPushAuthFactor> enroll(String token, {String? friendlyName, String promptTitle = 'Use this phone to approve sign-ins'}) async {
+  Future<NexusPushAuthFactor> enroll(String token, {String? friendlyName, String? promptTitle}) async {
+    promptTitle ??= NexusText.current.pushAuthEnrollPrompt;
     if (!_platformOk) throw NexusPushAuthException('unsupported', 'Push Authentication needs Android or iOS');
     final st = _state ??= PushAuthState(apiKey: _config.apiKey, baseUrl: _config.httpBase, prefix: _keyPrefix);
     final reason = await NexusPlatform.instance.pushAuthSupported();
@@ -527,7 +529,7 @@ Future<String> buildResponse(
     'iat': DateTime.now().millisecondsSinceEpoch ~/ 1000,
   });
   try {
-    return await api.signJws('$header.$payload', presence: presence, prompt: {'title': 'Approve', 'description': promptTitle});
+    return await api.signJws('$header.$payload', presence: presence, prompt: {'title': NexusText.current.pushAuthApprove, 'description': promptTitle});
   } on PlatformException catch (e) {
     throw NexusPushAuthException(
       switch (e.code) { 'cancelled' => 'cancelled', 'invalidated' => 'key_invalidated', 'lockout' => 'lockout', _ => 'sign_failed' },
@@ -584,10 +586,10 @@ Future<void> handlePushAuthBackground(Map<String, dynamic> data) async {
       unawaited(api.request('GET', '/device/factors/${st.factorId}/challenges/$cid?via=push').then((_) => null, onError: (_) => null));
       await NexusPlatform.instance.showNotification(
         id: cid.hashCode,
-        title: (data['title'] as String?) ?? 'Approve sign-in?',
-        body: (data['body'] as String?) ?? 'Tap to review',
+        title: (data['title'] as String?) ?? NexusText.current.pushAuthNotificationTitle,
+        body: (data['body'] as String?) ?? NexusText.current.pushAuthNotificationBody,
         channelId: 'nexus_push_auth',
-        channelName: 'Sign-in approvals',
+        channelName: NexusText.current.pushAuthChannel,
         payload: jsonEncode({'type': 'push_auth_challenge', 'cid': cid}),
       );
     }

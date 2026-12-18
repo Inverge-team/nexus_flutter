@@ -147,7 +147,7 @@ import UIKit
     (Bundle.main.object(forInfoDictionaryKey: "NexusCallAppName") as? String)
       ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
       ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String)
-      ?? "Nexus"
+      ?? "Nexus" // l10n-ignore: product name (CallKit provider), not a sentence
   }
 
   // MARK: - Incoming

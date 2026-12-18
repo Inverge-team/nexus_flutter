@@ -51,7 +51,7 @@ enum NexusPushAuth {
     case "pushAuthSignPresence":
       let data = (args["data"] as? FlutterStandardTypedData)?.data ?? Data()
       let prompt = args["prompt"] as? [String: Any] ?? [:]
-      signPresence(prefix, data, reason: (prompt["description"] as? String) ?? (prompt["title"] as? String) ?? "Approve", result)
+      signPresence(prefix, data, reason: (prompt["description"] as? String) ?? (prompt["title"] as? String) ?? NexusStrings.approve, result)
     case "pushAuthAttest":
       guard #available(iOS 14.0, *) else { return result(nil) }
       let hash = (args["clientDataHash"] as? FlutterStandardTypedData)?.data ?? Data()
@@ -145,7 +145,7 @@ enum NexusPushAuth {
   /// there is exactly one prompt and the signature still needed the user.
   private static func signPresence(_ prefix: String, _ data: Data, reason: String, _ result: @escaping FlutterResult) {
     let ctx = LAContext()
-    ctx.localizedCancelTitle = "Cancel"
+    ctx.localizedCancelTitle = NexusStrings.cancel
     ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, error in
       guard ok else {
         let code: String

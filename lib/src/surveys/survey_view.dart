@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'survey_controller.dart';
 import 'survey_models.dart';
+import '../l10n.dart';
 
 /// Override the rendering of a single question. Return your own widget; read the
 /// current value with `controller.answerFor(question.id)` and write it with
@@ -131,7 +132,7 @@ class _NexusSurveyViewState extends State<NexusSurveyView> {
           Row(
             children: [
               if (c.step > 0)
-                TextButton(onPressed: c.back, child: const Text('Back')),
+                TextButton(onPressed: c.back, child: Text(NexusText.of(context).surveyBack)),
               const Spacer(),
               ElevatedButton(
                 onPressed: (c.canAdvance && !c.isSubmitting)
@@ -155,9 +156,9 @@ class _NexusSurveyViewState extends State<NexusSurveyView> {
     NexusSurveyQuestion q,
     NexusSurvey survey,
   ) {
-    if (q.type == 'link') return q.buttonText ?? 'Continue';
-    if (c.isLast) return survey.submitButtonText ?? 'Submit';
-    return 'Next';
+    if (q.type == 'link') return q.buttonText ?? NexusText.of(context).surveyContinue;
+    if (c.isLast) return survey.submitButtonText ?? NexusText.of(context).surveySubmit;
+    return NexusText.of(context).surveyNext;
   }
 
   Widget _card({required Widget child}) {
@@ -182,7 +183,7 @@ class _NexusSurveyViewState extends State<NexusSurveyView> {
           Text(survey.thankYouTitle!, style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
         Text(
-          survey.thankYouMessage,
+          survey.customThankYouMessage ?? NexusText.of(context).surveyThanks,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium,
         ),
@@ -202,7 +203,7 @@ class _NexusSurveyViewState extends State<NexusSurveyView> {
         return _TextAnswer(
           key: ValueKey(q.id),
           initial: c.answerFor(q.id) as String?,
-          hint: q.type == 'email' ? 'you@example.com' : 'Type your answer…',
+          hint: q.type == 'email' ? NexusText.of(context).surveyEmailHint : NexusText.of(context).surveyAnswerHint,
           multiline: q.type == 'open',
           onChanged: (v) => c.setAnswer(q.id, v),
         );
@@ -253,7 +254,7 @@ class _NexusSurveyViewState extends State<NexusSurveyView> {
           children: [
             Expanded(
               child: _pill(
-                'Yes',
+                NexusText.of(context).surveyYes,
                 v == true,
                 accent,
                 () => c.setAnswer(q.id, true),
@@ -262,7 +263,7 @@ class _NexusSurveyViewState extends State<NexusSurveyView> {
             const SizedBox(width: 8),
             Expanded(
               child: _pill(
-                'No',
+                NexusText.of(context).surveyNo,
                 v == false,
                 accent,
                 () => c.setAnswer(q.id, false),

@@ -8,6 +8,7 @@ import '../../nexus_platform_interface.dart';
 import '../http_client.dart';
 import '../identity.dart';
 import '../logging.dart';
+import '../l10n.dart';
 
 /// Live Activities — a live, updating view of an in-progress event on the iOS
 /// Lock Screen / Dynamic Island and as an Android 16 Live Update (a promoted
@@ -237,7 +238,7 @@ Future<void> renderNexusLiveActivity(Map<String, dynamic> la) async {
   await NexusPlatform.instance.showLiveActivity(
     id: id,
     channelId: 'nexus_live',
-    channelName: 'Live activities',
+    channelName: NexusText.current.liveActivityChannel,
     title: cs['title']?.toString(),
     body: (cs['body'] ?? cs['status'])?.toString(),
     subText: (cs['subtitle'] ?? cs['subText'])?.toString(),

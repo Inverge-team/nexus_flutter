@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'inapp_design.dart';
 import 'inapp_models.dart';
+import '../l10n.dart';
 
 /// Space kept clear beside the close button.
 const double _closeInset = 28;
@@ -454,7 +455,7 @@ class _CloseButton extends StatelessWidget {
     final dark = close.color.computeLuminance() < 0.179;
     return Semantics(
       button: true,
-      label: 'Close',
+      label: NexusText.of(context).inAppClose,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

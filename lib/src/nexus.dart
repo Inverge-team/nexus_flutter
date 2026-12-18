@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'docstore/client.dart' show DocStoreOptions, DocStoreTokenProvider;
 import 'docstore/docstore.dart';
+import 'chat/chat_client.dart';
+import 'l10n.dart';
+import 'chat/chat_models.dart';
+import 'chat/chat_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,6 +101,48 @@ class Nexus {
 
   /// Push Authentication — this phone as a hardware security key (see [NexusPushAuth]).
   late final NexusPushAuth pushAuth;
+
+  /// Live Chat: support chat with your team ([widgetKey]) and conversations
+  /// between users of your apps. Pass [identity] (with the `userHash` from
+  /// your server) for a signed-in user; without it the chat is anonymous.
+  NexusChat chat({String? widgetKey, ChatIdentity? identity, String? locale, Future<String> Function()? sessionToken}) => NexusChat(
+        baseUrl: config.httpBase,
+        apiKey: sessionToken == null ? config.apiKey : null,
+        widgetKey: widgetKey,
+        identity: identity,
+        locale: locale,
+        sessionToken: sessionToken,
+      );
+
+  /// The language your app shows. The SDK's screens follow the app's locale
+  /// on their own; call this when the user picks a language inside your app,
+  /// so texts shown WITHOUT Flutter (the native call screen, call and approval
+  /// notifications) switch too.
+  void setLocale(Locale locale) => NexusText.syncAppLocale(locale);
+
+  /// Open a ready-made chat screen. [ticket] asks YOUR server for the
+  /// conversation and a chat session (see [NexusChatTicket]). [onCall] adds a
+  /// call button that goes wherever you send it (phone, WhatsApp, [voice]).
+  ///
+  /// ```dart
+  /// Nexus.instance.openChat(context,
+  ///   ticket: () async => NexusChatTicket.fromJson(await api.openOrderChat(order.id)),
+  ///   title: order.pilot.name);
+  /// ```
+  Future<void> openChat(
+    BuildContext context, {
+    required Future<NexusChatTicket> Function() ticket,
+    String? title,
+    String? subtitle,
+    String? avatarUrl,
+    NexusChatTheme? theme,
+    NexusChatStrings? strings,
+    String Function(Object error)? errorText,
+    VoidCallback? onCall,
+    Widget? callIcon,
+    List<Widget>? actions,
+  }) =>
+      NexusChatScreen.open(context, ticket: ticket, baseUrl: config.httpBase, title: title, subtitle: subtitle, avatarUrl: avatarUrl, theme: theme, strings: strings, errorText: errorText, onCall: onCall, callIcon: callIcon, actions: actions);
 
   /// Nexus DocStore with this SDK's API key and base URL. Pass [getToken] for
   /// the signed-in end user (security rules see it as `auth`). Keep the client

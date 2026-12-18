@@ -30,7 +30,7 @@ final class NexusCrashReporter {
     NSSetUncaughtExceptionHandler { exception in
       NexusCrashReporter.shared.persist(
         type: exception.name.rawValue,
-        message: exception.reason ?? "Uncaught exception",
+        message: exception.reason ?? "Uncaught exception", // l10n-ignore: crash report sent to the backend, never shown
         symbols: exception.callStackSymbols)
     }
 

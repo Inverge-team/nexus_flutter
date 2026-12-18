@@ -23,6 +23,7 @@ import java.security.Signature
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
 import java.util.concurrent.Executor
+import net.inverge.nexus.NexusStrings
 
 /**
  * Push Authentication — Android native side.
@@ -208,7 +209,7 @@ class NexusPushAuth(private val context: Context) {
             return done(null, "invalidated")
         }
         val builder = BiometricPrompt.Builder(activity)
-            .setTitle(prompt["title"] ?: "Approve")
+            .setTitle(prompt["title"] ?: NexusStrings.approve(activity))
             .apply { prompt["subtitle"]?.let { setSubtitle(it) } }
             .apply { prompt["description"]?.let { setDescription(it) } }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

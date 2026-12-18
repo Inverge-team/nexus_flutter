@@ -1,0 +1,369 @@
+{
+  "@@locale": "en",
+  "chatTitle": "Chat",
+  "@chatTitle": {
+    "description": "Chat screen title when the conversation has no name."
+  },
+  "chatTyping": "typing…",
+  "@chatTyping": {
+    "description": "Under the name while the other person types."
+  },
+  "chatConnecting": "Connecting…",
+  "@chatConnecting": {
+    "description": "Banner while the chat reconnects."
+  },
+  "chatEmpty": "Write a message to start the conversation.",
+  "@chatEmpty": {
+    "description": "Conversation with no messages yet."
+  },
+  "chatHint": "Write a message…",
+  "@chatHint": {
+    "description": "Placeholder of the message box."
+  },
+  "chatSending": "Sending…",
+  "@chatSending": {
+    "description": "Under a message still being sent."
+  },
+  "chatSent": "Sent",
+  "@chatSent": {
+    "description": "Under your message once the server has it."
+  },
+  "chatSeen": "Seen",
+  "@chatSeen": {
+    "description": "Under your message once it was read."
+  },
+  "chatNotSent": "Not sent — tap to retry",
+  "@chatNotSent": {
+    "description": "Under a message that could not be sent."
+  },
+  "chatError": "Could not open the chat.",
+  "@chatError": {
+    "description": "When the conversation could not be opened."
+  },
+  "chatRetry": "Retry",
+  "@chatRetry": {
+    "description": "Button to try opening the chat again."
+  },
+  "chatCall": "Call",
+  "@chatCall": {
+    "description": "Tooltip of the chat screen call button."
+  },
+  "surveyBack": "Back",
+  "@surveyBack": {
+    "description": "Survey: previous question."
+  },
+  "surveyNext": "Next",
+  "@surveyNext": {
+    "description": "Survey: next question."
+  },
+  "surveyContinue": "Continue",
+  "@surveyContinue": {
+    "description": "Survey: default text of a link question button."
+  },
+  "surveySubmit": "Submit",
+  "@surveySubmit": {
+    "description": "Survey: default text of the last button."
+  },
+  "surveyYes": "Yes",
+  "@surveyYes": {
+    "description": "Survey: yes/no question."
+  },
+  "surveyNo": "No",
+  "@surveyNo": {
+    "description": "Survey: yes/no question."
+  },
+  "surveyAnswerHint": "Type your answer…",
+  "@surveyAnswerHint": {
+    "description": "Survey: placeholder of a text answer."
+  },
+  "surveyEmailHint": "you@example.com",
+  "@surveyEmailHint": {
+    "description": "Survey: placeholder of an email answer (an example address)."
+  },
+  "surveyThanks": "Thanks for your feedback!",
+  "@surveyThanks": {
+    "description": "Survey: default thank-you message."
+  },
+  "voiceCall": "Call",
+  "@voiceCall": {
+    "description": "Call screen title when the caller has no name."
+  },
+  "voiceConnecting": "Connecting…",
+  "@voiceConnecting": {
+    "description": "Call status."
+  },
+  "voiceIncomingCall": "Incoming call",
+  "@voiceIncomingCall": {
+    "description": "Call status."
+  },
+  "voiceRinging": "Ringing…",
+  "@voiceRinging": {
+    "description": "Call status."
+  },
+  "voiceOnHold": "On hold",
+  "@voiceOnHold": {
+    "description": "Call status."
+  },
+  "voiceReconnecting": "Reconnecting…",
+  "@voiceReconnecting": {
+    "description": "Call status."
+  },
+  "voiceBusy": "Busy",
+  "@voiceBusy": {
+    "description": "Call status."
+  },
+  "voiceDeclined": "Declined",
+  "@voiceDeclined": {
+    "description": "Call status."
+  },
+  "voiceCancelled": "Call cancelled",
+  "@voiceCancelled": {
+    "description": "Call status."
+  },
+  "voiceNoAnswer": "No answer",
+  "@voiceNoAnswer": {
+    "description": "Call status."
+  },
+  "voiceFailed": "Call failed",
+  "@voiceFailed": {
+    "description": "Call status."
+  },
+  "voiceEnded": "Call ended",
+  "@voiceEnded": {
+    "description": "Call status."
+  },
+  "voiceConnected": "Connected",
+  "@voiceConnected": {
+    "description": "Call status before the timer starts."
+  },
+  "voiceAudioQuality": "Audio {quality}",
+  "@voiceAudioQuality": {
+    "description": "Call audio quality line, e.g. \"Audio good\".",
+    "placeholders": {
+      "quality": {
+        "type": "String",
+        "example": "good"
+      }
+    }
+  },
+  "voiceQualityExcellent": "excellent",
+  "@voiceQualityExcellent": {
+    "description": "Audio quality word."
+  },
+  "voiceQualityGood": "good",
+  "@voiceQualityGood": {
+    "description": "Audio quality word."
+  },
+  "voiceQualityFair": "fair",
+  "@voiceQualityFair": {
+    "description": "Audio quality word."
+  },
+  "voiceQualityPoor": "poor",
+  "@voiceQualityPoor": {
+    "description": "Audio quality word."
+  },
+  "voiceQualityBad": "bad",
+  "@voiceQualityBad": {
+    "description": "Audio quality word."
+  },
+  "voiceMute": "Mute",
+  "@voiceMute": {
+    "description": "Call button."
+  },
+  "voiceSpeaker": "Speaker",
+  "@voiceSpeaker": {
+    "description": "Call button."
+  },
+  "voiceHold": "Hold",
+  "@voiceHold": {
+    "description": "Call button."
+  },
+  "ivrConnectingAgent": "Connecting you to an agent…",
+  "@ivrConnectingAgent": {
+    "description": "Phone menu: transferring to a person."
+  },
+  "ivrThanks": "Thanks for calling.",
+  "@ivrThanks": {
+    "description": "Phone menu: after the call."
+  },
+  "ivrClose": "Close",
+  "@ivrClose": {
+    "description": "Phone menu button after the call."
+  },
+  "ivrCancel": "Cancel",
+  "@ivrCancel": {
+    "description": "Phone menu button during the call."
+  },
+  "pushAuthSignInTo": "Sign in to {app}?",
+  "@pushAuthSignInTo": {
+    "description": "Approval sheet title.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Banzeeni"
+      }
+    }
+  },
+  "pushAuthIsThisYou": "Is this you?",
+  "@pushAuthIsThisYou": {
+    "description": "Approval sheet title without an app name."
+  },
+  "pushAuthExpired": "expired",
+  "@pushAuthExpired": {
+    "description": "Approval sheet: the request timed out."
+  },
+  "pushAuthUpdateApp": "This request needs a newer version of the app. Update it, then try again.",
+  "@pushAuthUpdateApp": {
+    "description": "Approval sheet."
+  },
+  "pushAuthNotMe": "This wasn’t me",
+  "@pushAuthNotMe": {
+    "description": "Approval sheet: report the request."
+  },
+  "pushAuthEnterNumber": "Enter the number shown on your screen",
+  "@pushAuthEnterNumber": {
+    "description": "Approval sheet: number matching."
+  },
+  "pushAuthApprove": "Approve",
+  "@pushAuthApprove": {
+    "description": "Approval button."
+  },
+  "pushAuthTapNumber": "Tap the number shown on your screen",
+  "@pushAuthTapNumber": {
+    "description": "Approval sheet: number matching."
+  },
+  "pushAuthNoneDeny": "None of these — deny",
+  "@pushAuthNoneDeny": {
+    "description": "Approval sheet: no number matches."
+  },
+  "pushAuthApproveToSeeCode": "Approve to see a code, then type it on your screen.",
+  "@pushAuthApproveToSeeCode": {
+    "description": "Approval sheet: code display."
+  },
+  "pushAuthDeny": "Deny",
+  "@pushAuthDeny": {
+    "description": "Approval button."
+  },
+  "pushAuthTypeCode": "Type this code on your screen",
+  "@pushAuthTypeCode": {
+    "description": "Approval sheet: code display."
+  },
+  "pushAuthDone": "Done",
+  "@pushAuthDone": {
+    "description": "Approval sheet: close after the code."
+  },
+  "pushAuthKeyInvalidated": "Your fingerprints or face changed since this phone was set up. Set it up again to keep approving.",
+  "@pushAuthKeyInvalidated": {
+    "description": "Approval error."
+  },
+  "pushAuthLockout": "Too many attempts. Unlock your phone with its PIN, then try again.",
+  "@pushAuthLockout": {
+    "description": "Approval error."
+  },
+  "pushAuthAlreadyAnswered": "This request was already answered or has expired.",
+  "@pushAuthAlreadyAnswered": {
+    "description": "Approval error."
+  },
+  "pushAuthNoConnection": "No connection. Check your internet and try again.",
+  "@pushAuthNoConnection": {
+    "description": "Approval error."
+  },
+  "pushAuthSomethingWrong": "Something went wrong ({reason}).",
+  "@pushAuthSomethingWrong": {
+    "description": "Approval error with a technical code.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "timeout"
+      }
+    }
+  },
+  "pushAuthEnrollPrompt": "Use this phone to approve sign-ins",
+  "@pushAuthEnrollPrompt": {
+    "description": "Biometric prompt when setting up the phone."
+  },
+  "pushAuthNotificationTitle": "Approve sign-in?",
+  "@pushAuthNotificationTitle": {
+    "description": "Default approval notification title."
+  },
+  "pushAuthNotificationBody": "Tap to review",
+  "@pushAuthNotificationBody": {
+    "description": "Default approval notification text."
+  },
+  "pushAuthChannel": "Sign-in approvals",
+  "@pushAuthChannel": {
+    "description": "Android notification channel name."
+  },
+  "inAppClose": "Close",
+  "@inAppClose": {
+    "description": "In-app message close button (screen readers)."
+  },
+  "liveActivityChannel": "Live activities",
+  "@liveActivityChannel": {
+    "description": "Android notification channel name."
+  },
+  "nativeIncomingCall": "Incoming call",
+  "@nativeIncomingCall": {
+    "description": "Incoming call screen and notification."
+  },
+  "nativeAnswer": "Answer",
+  "@nativeAnswer": {
+    "description": "Incoming call button."
+  },
+  "nativeDecline": "Decline",
+  "@nativeDecline": {
+    "description": "Incoming call button."
+  },
+  "nativeMissedCall": "Missed call",
+  "@nativeMissedCall": {
+    "description": "Missed call notification."
+  },
+  "nativeMissedCallsChannel": "Missed calls",
+  "@nativeMissedCallsChannel": {
+    "description": "Android notification channel name."
+  },
+  "nativeMissedCallsChannelDescription": "Missed voice calls",
+  "@nativeMissedCallsChannelDescription": {
+    "description": "Android notification channel description."
+  },
+  "nativeIncomingCallsChannel": "Incoming calls",
+  "@nativeIncomingCallsChannel": {
+    "description": "Android notification channel name."
+  },
+  "nativeIncomingCallsChannelDescription": "Incoming voice calls",
+  "@nativeIncomingCallsChannelDescription": {
+    "description": "Android notification channel description."
+  },
+  "nativeOngoingCall": "Ongoing call",
+  "@nativeOngoingCall": {
+    "description": "Notification during a call."
+  },
+  "nativeUnknownCaller": "Unknown caller",
+  "@nativeUnknownCaller": {
+    "description": "iOS call screen without a caller name."
+  },
+  "nativeApprove": "Approve",
+  "@nativeApprove": {
+    "description": "iOS Face ID / Touch ID reason."
+  },
+  "nativeCancel": "Cancel",
+  "@nativeCancel": {
+    "description": "iOS Face ID / Touch ID cancel button."
+  },
+  "nativeCanceled": "Canceled",
+  "@nativeCanceled": {
+    "description": "iOS Live Activity when it was canceled."
+  },
+  "pushChannel": "Notifications",
+  "@pushChannel": {
+    "description": "Default Android notification channel name."
+  },
+  "ivrAgentsBusy": "All agents are busy right now. Please try again later.",
+  "@ivrAgentsBusy": {
+    "description": "Phone menu: nobody can take the call."
+  },
+  "ivrTryLater": "Please try again later.",
+  "@ivrTryLater": {
+    "description": "Phone menu: generic ending."
+  }
+}
