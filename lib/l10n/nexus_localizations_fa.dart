@@ -46,6 +46,55 @@ class NexusLocalizationsFa extends NexusLocalizations {
   String get chatCall => 'تماس';
 
   @override
+  String get chatRecordVoice => 'ضبط پیام صوتی';
+
+  @override
+  String get chatRecording => 'در حال ضبط…';
+
+  @override
+  String get chatCancelRecording => 'لغو';
+
+  @override
+  String get chatSend => 'ارسال';
+
+  @override
+  String get chatVoiceMessage => 'پیام صوتی';
+
+  @override
+  String get chatPlay => 'پخش';
+
+  @override
+  String get chatPause => 'توقف';
+
+  @override
+  String get chatMicDenied =>
+      'برای ارسال پیام صوتی، اجازهٔ دسترسی به میکروفون را بدهید.';
+
+  @override
+  String get chatVoiceNotSent => 'پیام صوتی ارسال نشد.';
+
+  @override
+  String get chatVoiceUnavailable => 'این پیام صوتی پخش نشد.';
+
+  @override
+  String get chatSlideToCancel => 'بکشید تا لغو شود';
+
+  @override
+  String get chatHoldToRecord => 'برای ضبط نگه دارید و برای ارسال رها کنید';
+
+  @override
+  String get chatPauseRecording => 'توقف';
+
+  @override
+  String get chatResumeRecording => 'ادامه';
+
+  @override
+  String get chatDeleteRecording => 'حذف ضبط';
+
+  @override
+  String get chatNotificationChannel => 'پیام‌ها';
+
+  @override
   String get surveyBack => 'بازگشت';
 
   @override

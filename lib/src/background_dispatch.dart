@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../nexus_platform_interface.dart';
+import 'chat/chat_notifications.dart';
 import 'push_auth/push_auth_service.dart' show handlePushAuthBackground;
 import 'services/push_service.dart' show renderNexusAndroidNotification;
 
@@ -68,6 +69,11 @@ Future<void> nexusUnifiedBackgroundHandler(RemoteMessage message) async {
   }
   if ((message.data['type'] as String?)?.startsWith('push_auth_') ?? false) {
     await handlePushAuthBackground(message.data);
+    return;
+  }
+  // Live Chat: post (Android) or remove the conversation's notification.
+  if (ChatNotifications.isChat(message.data)) {
+    await ChatNotifications.handle(message.data, android: Platform.isAndroid);
     return;
   }
   await renderNexusAndroidNotification(message);

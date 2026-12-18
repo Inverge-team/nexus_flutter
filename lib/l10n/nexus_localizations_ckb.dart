@@ -46,6 +46,54 @@ class NexusLocalizationsCkb extends NexusLocalizations {
   String get chatCall => 'پەیوەندی';
 
   @override
+  String get chatRecordVoice => 'تۆمارکردنی نامەی دەنگی';
+
+  @override
+  String get chatRecording => 'تۆمار دەکرێت…';
+
+  @override
+  String get chatCancelRecording => 'هەڵوەشاندنەوە';
+
+  @override
+  String get chatSend => 'ناردن';
+
+  @override
+  String get chatVoiceMessage => 'نامەی دەنگی';
+
+  @override
+  String get chatPlay => 'لێدان';
+
+  @override
+  String get chatPause => 'وەستاندن';
+
+  @override
+  String get chatMicDenied => 'ڕێگە بە مایکرۆفۆن بدە بۆ ناردنی نامەی دەنگی.';
+
+  @override
+  String get chatVoiceNotSent => 'نامە دەنگییەکە نەنێردرا.';
+
+  @override
+  String get chatVoiceUnavailable => 'ئەم نامە دەنگییە لێنەدرا.';
+
+  @override
+  String get chatSlideToCancel => 'ڕابکێشە بۆ هەڵوەشاندنەوە';
+
+  @override
+  String get chatHoldToRecord => 'دەستت ڕابگرە بۆ تۆمارکردن، بەری بدە بۆ ناردن';
+
+  @override
+  String get chatPauseRecording => 'وەستاندن';
+
+  @override
+  String get chatResumeRecording => 'بەردەوامبوون';
+
+  @override
+  String get chatDeleteRecording => 'سڕینەوەی تۆمار';
+
+  @override
+  String get chatNotificationChannel => 'نامەکان';
+
+  @override
   String get surveyBack => 'گەڕانەوە';
 
   @override

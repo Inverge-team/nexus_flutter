@@ -46,6 +46,54 @@ class NexusLocalizationsAr extends NexusLocalizations {
   String get chatCall => 'اتصال';
 
   @override
+  String get chatRecordVoice => 'تسجيل رسالة صوتية';
+
+  @override
+  String get chatRecording => 'جارٍ التسجيل…';
+
+  @override
+  String get chatCancelRecording => 'إلغاء';
+
+  @override
+  String get chatSend => 'إرسال';
+
+  @override
+  String get chatVoiceMessage => 'رسالة صوتية';
+
+  @override
+  String get chatPlay => 'تشغيل';
+
+  @override
+  String get chatPause => 'إيقاف مؤقت';
+
+  @override
+  String get chatMicDenied => 'اسمح باستخدام الميكروفون لإرسال رسائل صوتية.';
+
+  @override
+  String get chatVoiceNotSent => 'تعذّر إرسال الرسالة الصوتية.';
+
+  @override
+  String get chatVoiceUnavailable => 'تعذّر تشغيل هذه الرسالة الصوتية.';
+
+  @override
+  String get chatSlideToCancel => 'اسحب للإلغاء';
+
+  @override
+  String get chatHoldToRecord => 'اضغط مطولاً للتسجيل، وارفع إصبعك للإرسال';
+
+  @override
+  String get chatPauseRecording => 'إيقاف مؤقت';
+
+  @override
+  String get chatResumeRecording => 'استئناف';
+
+  @override
+  String get chatDeleteRecording => 'حذف التسجيل';
+
+  @override
+  String get chatNotificationChannel => 'الرسائل';
+
+  @override
   String get surveyBack => 'رجوع';
 
   @override

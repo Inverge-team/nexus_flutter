@@ -46,6 +46,54 @@ class NexusLocalizationsEn extends NexusLocalizations {
   String get chatCall => 'Call';
 
   @override
+  String get chatRecordVoice => 'Record a voice message';
+
+  @override
+  String get chatRecording => 'Recording…';
+
+  @override
+  String get chatCancelRecording => 'Cancel';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatVoiceMessage => 'Voice message';
+
+  @override
+  String get chatPlay => 'Play';
+
+  @override
+  String get chatPause => 'Pause';
+
+  @override
+  String get chatMicDenied => 'Allow the microphone to send voice messages.';
+
+  @override
+  String get chatVoiceNotSent => 'Could not send the voice message.';
+
+  @override
+  String get chatVoiceUnavailable => 'Could not play this voice message.';
+
+  @override
+  String get chatSlideToCancel => 'Slide to cancel';
+
+  @override
+  String get chatHoldToRecord => 'Hold to record, release to send';
+
+  @override
+  String get chatPauseRecording => 'Pause';
+
+  @override
+  String get chatResumeRecording => 'Resume';
+
+  @override
+  String get chatDeleteRecording => 'Delete recording';
+
+  @override
+  String get chatNotificationChannel => 'Messages';
+
+  @override
   String get surveyBack => 'Back';
 
   @override

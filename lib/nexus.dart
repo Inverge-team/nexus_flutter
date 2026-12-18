@@ -91,6 +91,7 @@ export 'src/inapp/inapp_overlay.dart' show NexusInAppOverlay, NexusInAppBuilder;
 // DocStore — the document database.
 export 'src/docstore/docstore.dart' show NexusDocStore;
 export 'src/chat/chat_client.dart' show NexusChat;
+export 'src/chat/chat_notifications.dart' show NexusChatOpen;
 export 'src/chat/chat_view.dart' show NexusChatScreen, NexusChatView, NexusChatTicket, NexusChatTheme, NexusChatStrings;
 export 'l10n/nexus_localizations.dart' show NexusLocalizations;
 export 'src/l10n.dart' show NexusText;
