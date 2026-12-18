@@ -1,4 +1,4 @@
-## Unreleased
+## 1.16.0
 
 ### Added — Live Chat
 - `Nexus.instance.chat()` (`NexusChat`): support conversations and chats
