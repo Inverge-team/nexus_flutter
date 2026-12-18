@@ -1,5 +1,4 @@
-## Unreleased
-
+## 1.17.0
 ### Added — Live Chat message notifications
 - Messages reach users who aren't looking at the conversation as a
   notification on every phone they are signed in on — one per conversation
