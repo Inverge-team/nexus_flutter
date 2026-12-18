@@ -31,6 +31,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../logging.dart';
 import 'chat_models.dart';
+import 'chat_notifications.dart';
 
 class _Thread {
   _Thread(this.view, this.countedTo);
@@ -82,6 +83,10 @@ class NexusChat {
   bool _flushing = false;
   Timer? _flushTimer;
   Timer? _resync;
+  StreamSubscription<ChatPushTarget>? _pushSub;
+  String? _linkedToken;
+  String? _linkedUser;
+  String? _viewing;
   Duration _backoff = const Duration(seconds: 1);
   Future<void>? _booting;
   Future<void>? _syncing;
@@ -119,11 +124,46 @@ class NexusChat {
     _lifecycle ??= AppLifecycleListener(onResume: _wake);
     await sync().catchError((Object e) => NexusLog.warn('chat: sync failed: $e'));
     unawaited(_flush());
+    // Message notifications on this phone: link its push token to this chat user (and again when it changes).
+    unawaited(_linkDevice());
+    _pushSub ??= ChatNotifications.pushTargetChanges.listen((_) => unawaited(_linkDevice()));
+  }
+
+  /// Link this phone's push token (from Nexus Push) to the signed-in chat user,
+  /// so messages reach it while the app is closed. Needs `pushEnabled`.
+  Future<void> _linkDevice() async {
+    final t = ChatNotifications.pushTarget;
+    final me = _user?.id;
+    if (t == null || me == null || _stopped) return;
+    if (t.token == _linkedToken && me == _linkedUser) return;
+    try {
+      await _request('POST', '/me/devices', body: {'provider': t.provider, 'platform': t.platform, 'token': t.token});
+      _linkedToken = t.token;
+      _linkedUser = me;
+    } catch (e) {
+      NexusLog.warn('chat: could not link this phone for notifications: $e');
+    }
+  }
+
+  /// The conversation on screen ([threadId]) — no notifications for it, and
+  /// its notification is removed. Null when nothing is shown or the app is in
+  /// the background. The chat screen does this for you.
+  void viewing(String? threadId) {
+    _viewing = threadId;
+    ChatNotifications.setViewing(threadId);
+    _emitViewing();
+  }
+
+  void _emitViewing() {
+    if (_socket?.connected ?? false) _socket!.emit('view', {'threadId': _viewing});
   }
 
   /// Disconnect and stop background work. Unsent messages stay stored.
   void stop() {
+    if (_viewing != null) viewing(null);
     _stopped = true;
+    unawaited(_pushSub?.cancel());
+    _pushSub = null;
     _socket?.dispose();
     _socket = null;
     _resync?.cancel();
@@ -141,10 +181,18 @@ class NexusChat {
     _threads.clear();
     _reconnect();
     await sync();
+    unawaited(_linkDevice()); // the phone now notifies this user
   }
 
   /// Sign out everywhere; a fresh anonymous session starts.
   Future<void> logout() async {
+    // This phone stops getting the user's messages.
+    final linked = _linkedToken;
+    if (linked != null) {
+      await _request('POST', '/me/devices/remove', body: {'token': linked}).catchError((_) => null);
+      _linkedToken = null;
+      _linkedUser = null;
+    }
     await _request('POST', '/logout').catchError((_) => null);
     _identity = null;
     _token = null;
@@ -154,6 +202,7 @@ class NexusChat {
     await _boot();
     _reconnect();
     await sync();
+    unawaited(_linkDevice());
   }
 
   void _wake() {
@@ -165,6 +214,8 @@ class NexusChat {
     _backoff = const Duration(seconds: 1);
     unawaited(_flush());
     if (_socket != null && _socket!.disconnected) _socket!.connect();
+    // The server forgets what's on screen after two minutes: repeat it.
+    if (_viewing != null) _emitViewing();
   }
 
   // ── reading ────────────────────────────────────────────────────────────
@@ -203,6 +254,21 @@ class NexusChat {
   /// Full URL of a file link from a [ChatFile].
   String fileUrl(ChatFile f) => '$baseUrl${f.url ?? ''}';
 
+  /// The file of message [eventId] with a freshly signed link — file links
+  /// expire about an hour after they were issued. Null if it is gone.
+  Future<ChatFile?> refreshFile(String threadId, String eventId, String fileId) async {
+    final t = _threads[threadId];
+    final ev = t?.events[eventId];
+    if (t == null || ev == null) return null;
+    final r = await _request('GET', '/threads/${Uri.encodeComponent(threadId)}/events?after=${ev.seq - 1}&limit=1') as Map;
+    for (final e in (r['events'] as List)) {
+      final fresh = ChatEvent.fromJson(Map<String, dynamic>.from(e as Map));
+      t.events[fresh.id] = fresh;
+      if (fresh.id == eventId) return fresh.files.where((f) => f.id == fileId).firstOrNull;
+    }
+    return null;
+  }
+
   // ── writing ────────────────────────────────────────────────────────────
 
   /// Queue a message; it is delivered in the background (see [pending]).
@@ -237,6 +303,14 @@ class NexusChat {
   }
 
   /// Upload a file (≤ 10 MB) and get its id for [send].
+  /// Send a recorded voice message ([bytes] of an `.m4a` / AAC file, or any
+  /// audio the API accepts). It is uploaded now — this throws when the upload
+  /// fails — then delivered like any message (see [pending]).
+  Future<PendingMessage> sendVoice(String threadId, Uint8List bytes, {String fileName = 'voice.m4a'}) async {
+    final fileId = await upload(bytes, fileName);
+    return send(threadId, fileIds: [fileId]);
+  }
+
   Future<String> upload(Uint8List bytes, String fileName) async {
     final r = await _request('POST', '/uploads?filename=${Uri.encodeComponent(fileName)}', bytes: bytes) as Map;
     return r['id'] as String;
@@ -494,6 +568,7 @@ class NexusChat {
     );
     s.on('ready', (_) {
       _setConnection(ChatConnection.connected);
+      _emitViewing();
       unawaited(sync().catchError((_) {}));
       unawaited(_flush());
     });

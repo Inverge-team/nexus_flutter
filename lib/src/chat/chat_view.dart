@@ -11,12 +11,16 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../nexus.dart';
 import 'chat_client.dart';
 import 'chat_models.dart';
+import 'chat_composer.dart';
+import 'voice_message.dart';
 import '../../l10n/nexus_localizations.dart';
 import '../l10n.dart';
 
@@ -102,6 +106,21 @@ class NexusChatStrings {
     required this.error,
     required this.retry,
     required this.call,
+    this.recordVoice,
+    this.recording,
+    this.cancelRecording,
+    this.send,
+    this.voiceMessage,
+    this.play,
+    this.pause,
+    this.micDenied,
+    this.voiceNotSent,
+    this.voiceUnavailable,
+    this.slideToCancel,
+    this.holdToRecord,
+    this.pauseRecording,
+    this.resumeRecording,
+    this.deleteRecording,
   });
 
   factory NexusChatStrings.fromLocalizations(NexusLocalizations l) => NexusChatStrings(
@@ -117,9 +136,47 @@ class NexusChatStrings {
         error: l.chatError,
         retry: l.chatRetry,
         call: l.chatCall,
+        recordVoice: l.chatRecordVoice,
+        recording: l.chatRecording,
+        cancelRecording: l.chatCancelRecording,
+        send: l.chatSend,
+        voiceMessage: l.chatVoiceMessage,
+        play: l.chatPlay,
+        pause: l.chatPause,
+        micDenied: l.chatMicDenied,
+        voiceNotSent: l.chatVoiceNotSent,
+        voiceUnavailable: l.chatVoiceUnavailable,
+        slideToCancel: l.chatSlideToCancel,
+        holdToRecord: l.chatHoldToRecord,
+        pauseRecording: l.chatPauseRecording,
+        resumeRecording: l.chatResumeRecording,
+        deleteRecording: l.chatDeleteRecording,
       );
 
   final String chat, typing, connecting, empty, hint, sending, sent, seen, notSent, error, retry, call;
+
+  /// Voice messages and buttons. Null means the SDK's translation for the app's language.
+  final String? recordVoice, recording, cancelRecording, send, voiceMessage, play, pause, micDenied, voiceNotSent, voiceUnavailable;
+  final String? slideToCancel, holdToRecord, pauseRecording, resumeRecording, deleteRecording;
+
+  /// These texts with every unset one taken from [defaults].
+  NexusChatStrings _orDefaults(NexusChatStrings defaults) => copyWith(
+        recordVoice: recordVoice ?? defaults.recordVoice,
+        recording: recording ?? defaults.recording,
+        cancelRecording: cancelRecording ?? defaults.cancelRecording,
+        send: send ?? defaults.send,
+        voiceMessage: voiceMessage ?? defaults.voiceMessage,
+        play: play ?? defaults.play,
+        pause: pause ?? defaults.pause,
+        micDenied: micDenied ?? defaults.micDenied,
+        voiceNotSent: voiceNotSent ?? defaults.voiceNotSent,
+        voiceUnavailable: voiceUnavailable ?? defaults.voiceUnavailable,
+        slideToCancel: slideToCancel ?? defaults.slideToCancel,
+        holdToRecord: holdToRecord ?? defaults.holdToRecord,
+        pauseRecording: pauseRecording ?? defaults.pauseRecording,
+        resumeRecording: resumeRecording ?? defaults.resumeRecording,
+        deleteRecording: deleteRecording ?? defaults.deleteRecording,
+      );
 
   /// The texts for the app's language. Works without any setup (see [NexusText]).
   static NexusChatStrings of(BuildContext context) => NexusChatStrings.fromLocalizations(NexusText.of(context));
@@ -127,7 +184,35 @@ class NexusChatStrings {
   /// The texts for [locale] (`ku` is treated as Sorani, `ckb`; no translation → English).
   static NexusChatStrings forLocale(Locale locale) => NexusChatStrings.fromLocalizations(NexusText.forLocale(locale));
 
-  NexusChatStrings copyWith({String? chat, String? typing, String? connecting, String? empty, String? hint, String? sending, String? sent, String? seen, String? notSent, String? error, String? retry, String? call}) =>
+  NexusChatStrings copyWith({
+    String? chat,
+    String? typing,
+    String? connecting,
+    String? empty,
+    String? hint,
+    String? sending,
+    String? sent,
+    String? seen,
+    String? notSent,
+    String? error,
+    String? retry,
+    String? call,
+    String? recordVoice,
+    String? recording,
+    String? cancelRecording,
+    String? send,
+    String? voiceMessage,
+    String? play,
+    String? pause,
+    String? micDenied,
+    String? voiceNotSent,
+    String? voiceUnavailable,
+    String? slideToCancel,
+    String? holdToRecord,
+    String? pauseRecording,
+    String? resumeRecording,
+    String? deleteRecording,
+  }) =>
       NexusChatStrings(
         chat: chat ?? this.chat,
         typing: typing ?? this.typing,
@@ -141,6 +226,21 @@ class NexusChatStrings {
         error: error ?? this.error,
         retry: retry ?? this.retry,
         call: call ?? this.call,
+        recordVoice: recordVoice ?? this.recordVoice,
+        recording: recording ?? this.recording,
+        cancelRecording: cancelRecording ?? this.cancelRecording,
+        send: send ?? this.send,
+        voiceMessage: voiceMessage ?? this.voiceMessage,
+        play: play ?? this.play,
+        pause: pause ?? this.pause,
+        micDenied: micDenied ?? this.micDenied,
+        voiceNotSent: voiceNotSent ?? this.voiceNotSent,
+        voiceUnavailable: voiceUnavailable ?? this.voiceUnavailable,
+        slideToCancel: slideToCancel ?? this.slideToCancel,
+        holdToRecord: holdToRecord ?? this.holdToRecord,
+        pauseRecording: pauseRecording ?? this.pauseRecording,
+        resumeRecording: resumeRecording ?? this.resumeRecording,
+        deleteRecording: deleteRecording ?? this.deleteRecording,
       );
 }
 
@@ -256,7 +356,7 @@ class _NexusChatScreenState extends State<NexusChatScreen> {
             IconButton(
               tooltip: s.call,
               onPressed: widget.onCall,
-              icon: widget.callIcon ?? Icon(Icons.call_rounded, color: th.primary),
+              icon: widget.callIcon ?? Icon(Iconsax.call_copy, color: th.primary),
             ),
           ...?widget.actions,
           const SizedBox(width: 4),
@@ -393,7 +493,21 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
     if (!mounted) return;
     setState(() {});
     final id = _resolvedThreadId;
-    if (id != null && WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) unawaited(_chat?.markRead(id));
+    final visible = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (id != null && visible) unawaited(_chat?.markRead(id));
+    _reportViewing();
+  }
+
+  String? _reported;
+
+  /// Tell Live Chat which conversation is on screen: no notifications for it
+  /// while it's open (and its notification is removed).
+  void _reportViewing() {
+    final visible = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    final id = visible && mounted ? _resolvedThreadId : null;
+    if (id == _reported) return;
+    _reported = id;
+    _chat?.viewing(id);
   }
 
   /// `support` resolves to the real conversation once it exists.
@@ -401,7 +515,11 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refresh();
+    if (state == AppLifecycleState.resumed) {
+      _refresh();
+    } else {
+      _reportViewing(); // in the background: notify again
+    }
   }
 
   @override
@@ -411,6 +529,7 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
       unawaited(s.cancel());
     }
     _typingTimer?.cancel();
+    if (_reported != null) _chat?.viewing(null);
     if (_ownsChat) _chat?.stop();
     _input.dispose();
     _scroll.dispose();
@@ -430,10 +549,19 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
     if (_scroll.hasClients) unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut));
   }
 
+  Future<void> _sendVoice(Uint8List bytes) async {
+    final chat = _chat;
+    final id = _threadId;
+    if (chat == null || id == null) return;
+    await chat.sendVoice(id, bytes);
+    if (_scroll.hasClients) unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut));
+  }
+
   @override
   Widget build(BuildContext context) {
     final th = (widget.theme ?? const NexusChatTheme())._resolve(context);
-    final s = widget.strings ?? NexusChatStrings.of(context);
+    final defaults = NexusChatStrings.of(context);
+    final s = (widget.strings ?? defaults)._orDefaults(defaults);
     final chat = _chat;
     final id = _resolvedThreadId;
     final me = chat?.user?.id;
@@ -479,11 +607,27 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
                             padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                             children: [
                               for (final p in pending.reversed)
-                                _Bubble(theme: th, text: p.text ?? '📎', mine: true, footer: p.failed ? ((p.error?.isNotEmpty ?? false) ? '${s.notSent}\n${p.error}' : s.notSent) : s.sending, failed: p.failed, onTap: p.failed ? () => chat.retry(p.clientId) : null),
+                                _Bubble(theme: th, text: p.text ?? '🎤 ${s.voiceMessage}', mine: true, footer: p.failed ? ((p.error?.isNotEmpty ?? false) ? '${s.notSent}\n${p.error}' : s.notSent) : s.sending, failed: p.failed, onTap: p.failed ? () => chat.retry(p.clientId) : null),
                               for (final m in messages.reversed)
                                 _Bubble(
                                   theme: th,
-                                  text: m.deletedAt != null ? '—' : [m.text, ...m.files.map((f) => '📎 ${f.name}')].whereType<String>().join('\n'),
+                                  text: m.deletedAt != null ? '—' : [m.text, ...m.files.where((f) => !f.isAudio).map((f) => '📎 ${f.name}')].whereType<String>().join('\n'),
+                                  attachments: [
+                                    if (m.deletedAt == null && id != null)
+                                      for (final f in m.files.where((f) => f.isAudio))
+                                        VoiceMessagePlayer(
+                                          key: ValueKey('voice-${m.id}-${f.id}'),
+                                          chat: chat,
+                                          threadId: id,
+                                          eventId: m.id,
+                                          file: f,
+                                          color: m.authorKind == 'user' && m.authorId == me ? th.onPrimary : th.primary,
+                                          trackColor: (m.authorKind == 'user' && m.authorId == me ? th.onPrimary : th.text).withValues(alpha: 0.25),
+                                          playLabel: s.play!,
+                                          pauseLabel: s.pause!,
+                                          errorText: s.voiceUnavailable!,
+                                        ),
+                                  ],
                                   mine: m.authorKind == 'user' && m.authorId == me,
                                   author: m.authorKind == 'user' && m.authorId == me ? null : _authorLabel(m, thread),
                                   footer: _footer(m, me, peerRead, s),
@@ -492,44 +636,28 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
                           ),
           ),
           if (_error == null)
-            Container(
-              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: th.surface))),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _input,
-                      enabled: chat != null,
-                      minLines: 1,
-                      maxLines: 5,
-                      maxLength: 4000,
-                      textCapitalization: TextCapitalization.sentences,
-                      style: TextStyle(color: th.text),
-                      onChanged: (v) {
-                        final rid = _resolvedThreadId;
-                        if (rid != null) chat?.typing(rid, v.isNotEmpty);
-                      },
-                      decoration: InputDecoration(
-                        hintText: s.hint,
-                        hintStyle: TextStyle(color: th.mutedText),
-                        counterText: '',
-                        filled: true,
-                        fillColor: th.surface,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton.filled(
-                    onPressed: chat == null ? null : _send,
-                    style: IconButton.styleFrom(backgroundColor: th.primary),
-                    icon: Icon(Icons.send_rounded, color: th.onPrimary, size: 20),
-                  ),
-                ],
+            ChatComposer(
+              controller: _input,
+              enabled: chat != null,
+              style: ChatComposerStyle(primary: th.primary, onPrimary: th.onPrimary, surface: th.surface, text: th.text, muted: th.mutedText, error: th.error),
+              texts: ChatComposerTexts(
+                hint: s.hint,
+                send: s.send!,
+                recordVoice: s.recordVoice!,
+                slideToCancel: s.slideToCancel!,
+                holdToRecord: s.holdToRecord!,
+                pauseRecording: s.pauseRecording!,
+                resumeRecording: s.resumeRecording!,
+                deleteRecording: s.deleteRecording!,
+                micDenied: s.micDenied!,
+                voiceNotSent: s.voiceNotSent!,
               ),
+              onChanged: (v) {
+                final rid = _resolvedThreadId;
+                if (rid != null) chat?.typing(rid, v.isNotEmpty);
+              },
+              onSendText: _send,
+              onSendVoice: _sendVoice,
             ),
         ],
       ),
@@ -551,10 +679,13 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.theme, required this.text, required this.mine, required this.footer, this.author, this.failed = false, this.onTap});
+  const _Bubble({required this.theme, required this.text, required this.mine, required this.footer, this.author, this.failed = false, this.onTap, this.attachments = const []});
 
   final _ResolvedTheme theme;
   final String text;
+
+  /// Shown above the text — voice messages.
+  final List<Widget> attachments;
   final bool mine;
   final String footer;
   final String? author;
@@ -582,7 +713,16 @@ class _Bubble extends StatelessWidget {
                   color: mine ? (failed ? theme.surface : theme.primary) : theme.surface,
                   borderRadius: BorderRadiusDirectional.only(topStart: r, topEnd: r, bottomStart: mine ? r : small, bottomEnd: mine ? small : r),
                 ),
-                child: SelectableText(text, style: TextStyle(fontSize: 15, color: mine && !failed ? theme.onPrimary : theme.text)),
+                child: attachments.isEmpty
+                    ? SelectableText(text, style: TextStyle(fontSize: 15, color: mine && !failed ? theme.onPrimary : theme.text))
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ...attachments,
+                          if (text.isNotEmpty) SelectableText(text, style: TextStyle(fontSize: 15, color: mine && !failed ? theme.onPrimary : theme.text)),
+                        ],
+                      ),
               ),
               const SizedBox(height: 2),
               GestureDetector(onTap: onTap, child: Text(footer, style: TextStyle(fontSize: 11, color: failed ? theme.error : theme.mutedText))),

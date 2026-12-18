@@ -174,6 +174,102 @@ abstract class NexusLocalizations {
   /// **'Call'**
   String get chatCall;
 
+  /// Chat: microphone button (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get chatRecordVoice;
+
+  /// Chat: while a voice message is being recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording…'**
+  String get chatRecording;
+
+  /// Chat: discard the voice message being recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatCancelRecording;
+
+  /// Chat: send button (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// Chat: a voice message (screen readers, previews).
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get chatVoiceMessage;
+
+  /// Chat: play a voice message.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get chatPlay;
+
+  /// Chat: pause a voice message.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get chatPause;
+
+  /// Chat: microphone permission was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone to send voice messages.'**
+  String get chatMicDenied;
+
+  /// Chat: uploading a voice message failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the voice message.'**
+  String get chatVoiceNotSent;
+
+  /// Chat: a voice message failed to play.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this voice message.'**
+  String get chatVoiceUnavailable;
+
+  /// Chat: while holding the microphone — sliding sideways discards the recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to cancel'**
+  String get chatSlideToCancel;
+
+  /// Chat: shown when the microphone is tapped instead of held.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to record, release to send'**
+  String get chatHoldToRecord;
+
+  /// Chat: button that pauses a locked voice recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get chatPauseRecording;
+
+  /// Chat: button that continues a paused voice recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get chatResumeRecording;
+
+  /// Chat: discard a locked voice recording (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get chatDeleteRecording;
+
+  /// Android notification channel for chat messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get chatNotificationChannel;
+
   /// Survey: previous question.
   ///
   /// In en, this message translates to:

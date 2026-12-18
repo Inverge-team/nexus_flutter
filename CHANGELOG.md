@@ -1,3 +1,53 @@
+## Unreleased
+
+### Added — Live Chat message notifications
+- Messages reach users who aren't looking at the conversation as a
+  notification on every phone they are signed in on — one per conversation
+  (Android posts it itself in a "Messages" channel; iOS shows the alert),
+  removed once the conversation is read here or on another phone.
+- The phone is linked to the chat user automatically when a chat starts
+  (needs `pushEnabled`); `Nexus.instance.reset()` unlinks it.
+- `Nexus.instance.onChatNotificationOpened` + `NexusChatOpen` (thread id, kind,
+  external ref): open the conversation. A tap that launched the app waits until
+  the handler is set.
+- The chat screen reports the conversation on screen
+  (`NexusChat.viewing`), so its own messages don't notify.
+
+### Added — Voice messages in Live Chat
+- The chat screen plays voice messages in place (play / pause, seek, length) —
+  e.g. those your agents send from the Agents Workspace. Expired file links are
+  renewed automatically.
+- With an empty message box the send button becomes a microphone, working the
+  way people know from their messenger: **hold** to record and **release** to
+  send; **slide sideways** to cancel (towards the start of the line, so to the
+  right in Arabic and Kurdish); **slide up** to lock and record hands-free: the
+  live wave and time on top, and below them delete, a **Pause / Resume** button
+  and send. A quick tap explains the gesture; the first
+  hold only asks for the microphone. Haptic feedback on start, lock and cancel.
+  With a screen reader on, a tap starts a locked recording.
+- The chat screen's icons are Iconsax (new dependency `iconsax_flutter`).
+- Recordings are AAC (`.m4a`, speech quality, about 0.25 MB a minute) and stop
+  by themselves (and are sent) after 5 minutes.
+- `NexusChat.sendVoice(threadId, bytes)` and `NexusChat.refreshFile(...)` for
+  your own chat UI; `ChatFile.isAudio` and `ChatFile.expiresAt`.
+- `NexusChatStrings` gains optional voice texts (unset ones use the SDK's
+  translations, so strings you build yourself keep working).
+- Needs the microphone permission your app already declares for Voice calls
+  (`NSMicrophoneUsageDescription` on iOS). Without it, recording stays off
+  instead of crashing the app.
+
+### Changed
+- New dependencies: `record` (voice recording) and `iconsax_flutter` (icons).
+- 16 new texts (voice messages, the recording gesture, the "Messages"
+  notification channel), translated into Arabic, Kurdish (Sorani) and Persian.
+
+### Fixed
+- `flutter gen-l10n` works again: `generate: true` is back in `pubspec.yaml`
+  (1.16.1 removed it, which stopped the translations from being regenerated).
+  The publish workflow now keeps the committed translations before its dry run
+  instead — a newer Flutter on the runner formats them differently, which is
+  what failed the 1.16.0 publish.
+
 ## 1.16.1
 
 First release of the 1.16 features below (1.16.0 was tagged but never reached

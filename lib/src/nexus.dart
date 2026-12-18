@@ -3,6 +3,7 @@ import 'dart:async';
 import 'docstore/client.dart' show DocStoreOptions, DocStoreTokenProvider;
 import 'docstore/docstore.dart';
 import 'chat/chat_client.dart';
+import 'chat/chat_notifications.dart';
 import 'l10n.dart';
 import 'chat/chat_models.dart';
 import 'chat/chat_view.dart';
@@ -113,6 +114,20 @@ class Nexus {
         locale: locale,
         sessionToken: sessionToken,
       );
+
+  /// Where a tapped Live Chat message notification goes — open that
+  /// conversation. Notifications come by themselves once `pushEnabled` is on
+  /// and a chat has started on the phone. A tap that launched the app is
+  /// delivered as soon as this is set (set it after your splash/sign-in).
+  ///
+  /// ```dart
+  /// Nexus.instance.onChatNotificationOpened = (open) {
+  ///   if (open.isSupport) openSupportChat();
+  ///   else if (open.externalRef?.startsWith('order:') ?? false) openOrderChat(open.externalRef!.substring(6));
+  /// };
+  /// ```
+  set onChatNotificationOpened(void Function(NexusChatOpen open)? handler) => ChatNotifications.onOpen = handler;
+  void Function(NexusChatOpen open)? get onChatNotificationOpened => ChatNotifications.onOpen;
 
   /// The language your app shows. The SDK's screens follow the app's locale
   /// on their own; call this when the user picks a language inside your app,
@@ -467,6 +482,15 @@ class Nexus {
   /// clears the persisted identity so the next launch starts anonymous.
   Future<void> reset() async {
     await sessions.reset();
+    // Live Chat: this phone stops getting the signed-out user's messages.
+    final chatPhone = ChatNotifications.pushTarget;
+    if (chatPhone != null) {
+      try {
+        await _http.post('/partner/livechat/v1/devices/remove', {'token': chatPhone.token});
+      } catch (e) {
+        NexusLog.warn('chat: could not unlink this phone from chat notifications: $e');
+      }
+    }
     // Drop back to the anonymous device room so a logged-out device no longer
     // rings for the previous user.
     if (config.voiceEnabled) await voice.rebindIdentity();

@@ -119,15 +119,22 @@ class ChatFile {
         mime = j['mime'] as String,
         size = (j['size'] as num).toInt(),
         kind = j['kind'] as String,
-        url = j['url'] as String?;
+        url = j['url'] as String?,
+        expiresAt = j['expiresAt'] == null ? null : DateTime.tryParse(j['expiresAt'] as String);
   final String id;
   final String name;
   final String mime;
   final int size;
   final String kind;
 
-  /// Relative to the API base, signed and short-lived (reload the thread for a fresh one).
+  /// Relative to the API base, signed and short-lived — see [NexusChat.refreshFile].
   final String? url;
+
+  /// When [url] stops working (about an hour after it was issued).
+  final DateTime? expiresAt;
+
+  /// A voice message or other audio — the chat screen plays it in place.
+  bool get isAudio => kind == 'audio' || mime.startsWith('audio/');
 }
 
 /// One entry of a conversation's log.

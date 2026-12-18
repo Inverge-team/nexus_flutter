@@ -29,6 +29,8 @@ dependencies:
   livekit_client: ^2.13.0
   permission_handler: ^13.0.1
   audioplayers: ^6.8.1
+  record: ^7.2.0
+  iconsax_flutter: ^1.0.1
 
 dev_dependencies:
   flutter_test:
@@ -40,11 +42,11 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # NO `generate: true`: the translations (lib/l10n/nexus_localizations*.dart) are
-  # generated on purpose with `flutter gen-l10n` and committed. With it, every
-  # `pub get` regenerates them, and a different Flutter (the publish job takes
-  # the newest stable) writes them slightly differently — which failed the
-  # 1.16.0 publish ("checked-in file is modified").
+  # Generates NexusLocalizations from lib/l10n/*.arb (see l10n.yaml); `flutter
+  # gen-l10n` refuses to run without it. The output is committed. A newer Flutter
+  # may format it differently on `pub get` — publish.yml restores the committed
+  # files before its dry run (that difference failed the 1.16.0 publish).
+  generate: true
   # This section identifies this Flutter project as a plugin project.
   # The 'pluginClass' specifies the class (in Java, Kotlin, Swift, Objective-C, etc.)
   # which should be registered in the plugin registry. This is required for

@@ -72,6 +72,13 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
 
+      # The committed translations (lib/l10n, generated from the ARB files) are
+      # what ships. `generate: true` makes this runner's Flutter regenerate them,
+      # possibly formatted differently, and the dry run refuses modified
+      # checked-in files — that failed the 1.16.0 publish.
+      - name: Keep the committed translations
+        run: git checkout -- lib/l10n
+
       - name: Dry run
         run: flutter pub publish --dry-run
 

@@ -11,6 +11,7 @@ import '../config.dart';
 import '../http_client.dart';
 import '../identity.dart';
 import '../logging.dart';
+import '../chat/chat_notifications.dart';
 import 'live_activity_service.dart';
 import '../l10n.dart';
 
@@ -199,6 +200,8 @@ class NexusPush {
   }) async {
     _token = token;
     final resolved = provider ?? _defaultProvider(platform);
+    // Live Chat links this phone to the signed-in chat user with the same token.
+    if (platform != PushPlatform.web) ChatNotifications.setPushTarget((token: token, platform: platform.name, provider: resolved.name));
     _lastPlatform = platform;
     _lastProvider = resolved;
     final effectiveLang = lang ?? _lang;
@@ -229,6 +232,11 @@ class NexusPush {
   /// (Nexus stamps it on every campaign push) to power open-rate + A/B outcomes.
   /// With `pushEnabled` this is wired for you; call it manually only for BYO setups.
   Future<void> reportOpen(Map<String, dynamic> data) async {
+    // A chat message notification opens that conversation (Nexus.onChatNotificationOpened).
+    if (data['type'] == ChatNotifications.messageType) {
+      ChatNotifications.opened(data);
+      return;
+    }
     // Surface the open (incl. action button + url) to the app.
     final campaignId = data['nexus_campaign_id'];
     onOpened?.call(NexusPushOpen(
@@ -261,6 +269,11 @@ class NexusPush {
         badge: true,
         sound: true,
       );
+      // Live Chat: a conversation read on another phone removes its notification here too.
+      await _fgSub?.cancel();
+      _fgSub = FirebaseMessaging.onMessage.listen((m) {
+        if (ChatNotifications.isChat(m.data)) unawaited(ChatNotifications.handle(m.data, android: false));
+      });
       return;
     }
     if (platform != PushPlatform.android) return;
@@ -282,6 +295,11 @@ class NexusPush {
   Future<void> _showForeground(RemoteMessage m) async {
     // Push Authentication handles its own messages (it shows the approval sheet).
     if ((m.data['type'] as String?)?.startsWith('push_auth_') ?? false) return;
+    // Live Chat: one notification per conversation — none for the one on screen.
+    if (ChatNotifications.isChat(m.data)) {
+      await ChatNotifications.handle(m.data, android: true);
+      return;
+    }
     await renderNexusAndroidNotification(
         m,
         channelId: _cfg.pushAndroidChannelId,

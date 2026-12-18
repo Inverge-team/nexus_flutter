@@ -48,6 +48,70 @@
   "@chatCall": {
     "description": "Tooltip of the chat screen call button."
   },
+  "chatRecordVoice": "Record a voice message",
+  "@chatRecordVoice": {
+    "description": "Chat: microphone button (screen readers)."
+  },
+  "chatRecording": "Recording…",
+  "@chatRecording": {
+    "description": "Chat: while a voice message is being recorded."
+  },
+  "chatCancelRecording": "Cancel",
+  "@chatCancelRecording": {
+    "description": "Chat: discard the voice message being recorded."
+  },
+  "chatSend": "Send",
+  "@chatSend": {
+    "description": "Chat: send button (screen readers)."
+  },
+  "chatVoiceMessage": "Voice message",
+  "@chatVoiceMessage": {
+    "description": "Chat: a voice message (screen readers, previews)."
+  },
+  "chatPlay": "Play",
+  "@chatPlay": {
+    "description": "Chat: play a voice message."
+  },
+  "chatPause": "Pause",
+  "@chatPause": {
+    "description": "Chat: pause a voice message."
+  },
+  "chatMicDenied": "Allow the microphone to send voice messages.",
+  "@chatMicDenied": {
+    "description": "Chat: microphone permission was refused."
+  },
+  "chatVoiceNotSent": "Could not send the voice message.",
+  "@chatVoiceNotSent": {
+    "description": "Chat: uploading a voice message failed."
+  },
+  "chatVoiceUnavailable": "Could not play this voice message.",
+  "@chatVoiceUnavailable": {
+    "description": "Chat: a voice message failed to play."
+  },
+  "chatSlideToCancel": "Slide to cancel",
+  "@chatSlideToCancel": {
+    "description": "Chat: while holding the microphone — sliding sideways discards the recording."
+  },
+  "chatHoldToRecord": "Hold to record, release to send",
+  "@chatHoldToRecord": {
+    "description": "Chat: shown when the microphone is tapped instead of held."
+  },
+  "chatPauseRecording": "Pause",
+  "@chatPauseRecording": {
+    "description": "Chat: button that pauses a locked voice recording."
+  },
+  "chatResumeRecording": "Resume",
+  "@chatResumeRecording": {
+    "description": "Chat: button that continues a paused voice recording."
+  },
+  "chatDeleteRecording": "Delete recording",
+  "@chatDeleteRecording": {
+    "description": "Chat: discard a locked voice recording (screen readers)."
+  },
+  "chatNotificationChannel": "Messages",
+  "@chatNotificationChannel": {
+    "description": "Android notification channel for chat messages."
+  },
   "surveyBack": "Back",
   "@surveyBack": {
     "description": "Survey: previous question."
