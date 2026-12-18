@@ -1,6 +1,6 @@
 name: nexus_flutter
 description: "Nexus — one Flutter SDK for all Inverge Nexus services (realtime, sessions, events, errors, logs, feature flags, remote config, links, session replay, push notifications, voice, DocStore document database)."
-version: 1.16.0
+version: 1.16.1
 homepage: https://nexus.inverge.net
 repository: https://github.com/Inverge-team/nexus_flutter
 
@@ -40,8 +40,11 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # Generates NexusLocalizations from lib/l10n/*.arb (see l10n.yaml).
-  generate: true
+  # NO `generate: true`: the translations (lib/l10n/nexus_localizations*.dart) are
+  # generated on purpose with `flutter gen-l10n` and committed. With it, every
+  # `pub get` regenerates them, and a different Flutter (the publish job takes
+  # the newest stable) writes them slightly differently — which failed the
+  # 1.16.0 publish ("checked-in file is modified").
   # This section identifies this Flutter project as a plugin project.
   # The 'pluginClass' specifies the class (in Java, Kotlin, Swift, Objective-C, etc.)
   # which should be registered in the plugin registry. This is required for

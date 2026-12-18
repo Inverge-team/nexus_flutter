@@ -493,7 +493,7 @@ class NexusPushAuth {
 }
 
 /// SDK version reported at enrollment.
-const nexusFlutterVersion = '1.16.0';
+const nexusFlutterVersion = '1.16.1';
 
 /// Build a signed response (shared by the UI isolate and the background isolate).
 Future<String> buildResponse(

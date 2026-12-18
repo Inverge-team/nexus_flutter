@@ -1,4 +1,7 @@
-## 1.16.0
+## 1.16.1
+
+First release of the 1.16 features below (1.16.0 was tagged but never reached
+pub.dev: its publish job regenerated the translation code with a newer Flutter).
 
 ### Added — Live Chat
 - `Nexus.instance.chat()` (`NexusChat`): support conversations and chats
