@@ -1,3 +1,10 @@
+## 1.17.1
+### Fixed — Live Chat with API keys restricted to apps
+- Starting a Live Chat with the API key (`/app-session`) now sends the app's
+  identity (Android package + signing certificate, iOS bundle ID) and, when the
+  key requires it, the Shield token — like every other Nexus request. Keys with
+  an application restriction no longer refuse it as "Request names no app".
+
 ## 1.17.0
 ### Added — Live Chat message notifications
 - Messages reach users who aren't looking at the conversation as a
