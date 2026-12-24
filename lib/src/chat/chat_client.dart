@@ -29,7 +29,9 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../app_identity.dart';
 import '../logging.dart';
+import '../shield/shield_signing.dart';
 import 'chat_models.dart';
 import 'chat_notifications.dart';
 
@@ -657,26 +659,39 @@ class NexusChat {
   }
 
   Future<Object?> _raw(String method, String path, {Map<String, Object?>? body, Uint8List? bytes, String? token}) async {
-    final req = http.Request(method, Uri.parse('$baseUrl/partner/livechat/v1$path'));
-    if (token != null) req.headers['authorization'] = 'Bearer $token';
-    if (path == '/app-session' && apiKey != null) req.headers['x-api-key'] = apiKey!;
-    if (bytes != null) {
-      req.headers['content-type'] = 'application/octet-stream';
-      req.bodyBytes = bytes;
-    } else if (body != null) {
-      req.headers['content-type'] = 'application/json';
-      req.body = jsonEncode(body);
+    final uri = Uri.parse('$baseUrl/partner/livechat/v1$path');
+    final encoded = bytes ?? (body == null ? null : utf8.encode(jsonEncode(body)));
+    // The x-api-key boot carries the app's identity like every other Nexus
+    // request, so keys restricted to apps (basic or Shield-attested) accept it.
+    final keyed = path == '/app-session' && apiKey != null;
+    Future<http.Response> send({bool refreshShield = false}) async {
+      final req = http.Request(method, uri);
+      if (token != null) req.headers['authorization'] = 'Bearer $token';
+      if (keyed) {
+        req.headers['x-api-key'] = apiKey!;
+        req.headers.addAll(await NexusAppIdentity.load());
+        req.headers.addAll(await NexusShieldSigning.headers(method, uri, body: encoded, forceRefresh: refreshShield));
+      }
+      if (encoded != null) {
+        req.headers['content-type'] = bytes != null ? 'application/octet-stream' : 'application/json';
+        req.bodyBytes = encoded;
+      }
+      return http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 30)));
     }
+
     http.Response res;
+    Object? json;
     try {
-      res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 30)));
+      res = await send();
+      json = _decode(res.body);
+      final restricted = keyed ? NexusShieldSigning.restrictionReason(res.statusCode, json) : null;
+      if ((restricted == 'shield_token_required' || restricted == 'shield_token_invalid') && await NexusShieldSigning.activate()) {
+        res = await send(refreshShield: restricted == 'shield_token_invalid');
+        json = _decode(res.body);
+      }
     } catch (e) {
       throw ChatException('Network error: $e', 0, code: 'network');
     }
-    Object? json;
-    try {
-      json = res.body.isEmpty ? null : jsonDecode(res.body);
-    } catch (_) {}
     if (res.statusCode >= 400) {
       final err = json is Map ? json['error'] : null;
       throw ChatException(
@@ -687,6 +702,14 @@ class NexusChat {
       );
     }
     return json;
+  }
+
+  static Object? _decode(String body) {
+    try {
+      return body.isEmpty ? null : jsonDecode(body);
+    } catch (_) {
+      return null;
+    }
   }
 
   // ── storage ────────────────────────────────────────────────────────────
