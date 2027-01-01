@@ -3,6 +3,7 @@ import 'dart:async';
 import 'docstore/client.dart' show DocStoreOptions, DocStoreTokenProvider;
 import 'docstore/docstore.dart';
 import 'chat/chat_client.dart';
+import 'chat/chat_files.dart';
 import 'chat/chat_notifications.dart';
 import 'l10n.dart';
 import 'chat/chat_models.dart';
@@ -156,8 +157,10 @@ class Nexus {
     VoidCallback? onCall,
     Widget? callIcon,
     List<Widget>? actions,
+    bool allowFiles = true,
+    NexusChatFileOpener? onOpenFile,
   }) =>
-      NexusChatScreen.open(context, ticket: ticket, baseUrl: config.httpBase, title: title, subtitle: subtitle, avatarUrl: avatarUrl, theme: theme, strings: strings, errorText: errorText, onCall: onCall, callIcon: callIcon, actions: actions);
+      NexusChatScreen.open(context, ticket: ticket, baseUrl: config.httpBase, title: title, subtitle: subtitle, avatarUrl: avatarUrl, theme: theme, strings: strings, errorText: errorText, onCall: onCall, callIcon: callIcon, actions: actions, allowFiles: allowFiles, onOpenFile: onOpenFile);
 
   /// Nexus DocStore with this SDK's API key and base URL. Pass [getToken] for
   /// the signed-in end user (security rules see it as `auth`). Keep the client

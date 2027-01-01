@@ -91,6 +91,89 @@ class NexusLocalizationsAr extends NexusLocalizations {
   String get chatDeleteRecording => 'حذف التسجيل';
 
   @override
+  String get chatAttach => 'إرفاق ملف';
+
+  @override
+  String get chatAttachMedia => 'صورة أو فيديو';
+
+  @override
+  String get chatAttachFile => 'ملف';
+
+  @override
+  String get chatFileTooLarge => 'يجب ألا يتجاوز حجم الملف 10 ميغابايت.';
+
+  @override
+  String get chatTooManyFiles =>
+      'يمكنك إرسال 10 ملفات كحد أقصى في المرة الواحدة.';
+
+  @override
+  String get chatFileRefused =>
+      'لا يمكن إرسال هذا الملف. أرسل صورة أو فيديو أو ملفًا صوتيًا أو PDF أو ملفًا نصيًا أو مستند Office.';
+
+  @override
+  String get chatFileNotSent => 'تعذّر إرسال الملف.';
+
+  @override
+  String get chatFileUnavailable => 'تعذّر فتح هذا الملف.';
+
+  @override
+  String get chatPhoto => 'صورة';
+
+  @override
+  String get chatClose => 'إغلاق';
+
+  @override
+  String get chatReact => 'تفاعل';
+
+  @override
+  String get chatMoreReactions => 'تفاعلات أخرى';
+
+  @override
+  String get chatReactions => 'التفاعلات';
+
+  @override
+  String get chatReactionsAll => 'الكل';
+
+  @override
+  String get chatYou => 'أنت';
+
+  @override
+  String get chatTapToRemove => 'انقر للإزالة';
+
+  @override
+  String get chatSomeone => 'شخص ما';
+
+  @override
+  String get chatReactionFailed => 'تعذّر إرسال التفاعل.';
+
+  @override
+  String get chatCopy => 'نسخ';
+
+  @override
+  String get chatCopied => 'تم النسخ';
+
+  @override
+  String get chatSearchEmoji => 'ابحث عن رمز تعبيري';
+
+  @override
+  String get chatNoRecentEmoji => 'لا توجد رموز تعبيرية مستخدمة مؤخرًا';
+
+  @override
+  String get chatReply => 'رد';
+
+  @override
+  String get chatCancelReply => 'إلغاء الرد';
+
+  @override
+  String get chatMessageDeleted => 'تم حذف هذه الرسالة';
+
+  @override
+  String get chatVideo => 'فيديو';
+
+  @override
+  String get chatQuoteUnavailable => 'الرسالة غير متاحة';
+
+  @override
   String get chatNotificationChannel => 'الرسائل';
 
   @override

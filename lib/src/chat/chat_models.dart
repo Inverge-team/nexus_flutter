@@ -1,6 +1,8 @@
 /// Live Chat data types (wire-compatible with `/partner/livechat/v1`).
 library;
 
+import 'dart:typed_data';
+
 /// A signed-in user of YOUR app. [userHash] = HMAC-SHA256(identity secret,
 /// userId), computed on your server — never ship the secret in the app.
 class ChatIdentity {
@@ -113,6 +115,8 @@ class ChatThread {
 }
 
 class ChatFile {
+  const ChatFile({required this.id, required this.name, required this.mime, required this.size, required this.kind, this.url, this.expiresAt});
+
   ChatFile.fromJson(Map<String, dynamic> j)
       : id = j['id'] as String,
         name = j['name'] as String,
@@ -135,6 +139,56 @@ class ChatFile {
 
   /// A voice message or other audio — the chat screen plays it in place.
   bool get isAudio => kind == 'audio' || mime.startsWith('audio/');
+
+  /// A picture the chat screen shows in place (JPEG, PNG, GIF or WebP — the
+  /// types the server serves for display; other images open like any file).
+  bool get isImage => const {'image/jpeg', 'image/png', 'image/gif', 'image/webp'}.contains(mime);
+
+  bool get isVideo => kind == 'video' || mime.startsWith('video/');
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'mime': mime, 'size': size, 'kind': kind};
+}
+
+/// A file to send: its bytes (at most [NexusChat.maxFileBytes]) and its name.
+/// The server decides the type from the bytes; the name's extension only
+/// matters for Office documents (`.docx`, `.xlsx`, `.pptx`) and `.csv`.
+class ChatAttachment {
+  const ChatAttachment(this.bytes, this.name);
+  final Uint8List bytes;
+  final String name;
+}
+
+/// One person's reaction to a message. Everyone has at most one per message
+/// (a new one replaces the old). In a support chat the team reacts as one:
+/// [authorKind] `agent`/`bot`, no [authorId], [authorName] = who did it.
+class ChatReaction {
+  const ChatReaction({required this.emoji, required this.authorKind, this.authorId, this.authorName, this.at});
+
+  ChatReaction.fromJson(Map<String, dynamic> j)
+      : emoji = j['emoji'] as String,
+        authorKind = ((j['author'] as Map?)?['kind'] as String?) ?? 'user',
+        authorId = (j['author'] as Map?)?['id'] as String?,
+        authorName = (j['author'] as Map?)?['name'] as String?,
+        at = j['at'] == null ? null : DateTime.tryParse(j['at'] as String);
+
+  final String emoji;
+
+  /// user (an end user — [authorId] set) | agent | bot.
+  final String authorKind;
+  final String? authorId;
+  final String? authorName;
+  final DateTime? at;
+
+  /// Whose reaction this is — one per key: a user's id, or `team`.
+  String get key => authorKind == 'user' && authorId != null ? authorId! : 'team';
+
+  bool isBy(String? userId) => authorKind == 'user' && authorId != null && authorId == userId;
+
+  Map<String, dynamic> toJson() => {
+        'emoji': emoji,
+        'author': {'kind': authorKind, 'id': authorId, 'name': authorName},
+        if (at != null) 'at': at!.toUtc().toIso8601String(),
+      };
 }
 
 /// One entry of a conversation's log.
@@ -185,17 +239,33 @@ class ChatEvent {
   final DateTime? deletedAt;
 
   List<ChatFile> get files => ((data?['files'] as List?) ?? const []).map((f) => ChatFile.fromJson(Map<String, dynamic>.from(f as Map))).toList();
+
+  /// Everyone's reactions to this message, oldest first.
+  List<ChatReaction> get reactions => [
+        for (final r in (data?['reactions'] is List ? data!['reactions'] as List : const []))
+          if (r is Map && r['emoji'] is String) ChatReaction.fromJson(Map<String, dynamic>.from(r)),
+      ];
+
+  /// The message this one replies to (its event id), if any.
+  String? get replyTo => data?['replyTo'] as String?;
+
+  /// Where [replyTo] sits in the conversation (see `NexusChat.quoted`).
+  int? get replyToSeq => (data?['replyToSeq'] as num?)?.toInt();
+
+  /// The reaction of user [userId] (usually `chat.user?.id`), if any.
+  String? reactionOf(String? userId) => reactions.where((r) => r.isBy(userId)).firstOrNull?.emoji;
 }
 
 /// A message on its way to the server (persisted; retried until confirmed).
 class PendingMessage {
-  PendingMessage({required this.clientId, required this.threadId, this.text, this.fileIds = const [], this.replyTo, required this.createdAt, this.failed = false, this.error});
+  PendingMessage({required this.clientId, required this.threadId, this.text, this.fileIds = const [], this.files = const [], this.replyTo, required this.createdAt, this.failed = false, this.error});
 
   factory PendingMessage.fromJson(Map<String, dynamic> j) => PendingMessage(
         clientId: j['clientId'] as String,
         threadId: j['threadId'] as String,
         text: j['text'] as String?,
         fileIds: List<String>.from((j['fileIds'] as List?) ?? const []),
+        files: [for (final f in (j['files'] as List?) ?? const []) ChatFile.fromJson(Map<String, dynamic>.from(f as Map))],
         replyTo: j['replyTo'] as String?,
         createdAt: DateTime.parse(j['createdAt'] as String),
       );
@@ -204,12 +274,16 @@ class PendingMessage {
   final String threadId;
   final String? text;
   final List<String> fileIds;
+
+  /// What the uploaded files are (name, type, size) — for showing the message
+  /// while it is on its way. Empty for messages queued with bare [fileIds].
+  final List<ChatFile> files;
   final String? replyTo;
   final DateTime createdAt;
   bool failed;
   String? error;
 
-  Map<String, dynamic> toJson() => {'clientId': clientId, 'threadId': threadId, 'text': text, 'fileIds': fileIds, 'replyTo': replyTo, 'createdAt': createdAt.toIso8601String()};
+  Map<String, dynamic> toJson() => {'clientId': clientId, 'threadId': threadId, 'text': text, 'fileIds': fileIds, if (files.isNotEmpty) 'files': [for (final f in files) f.toJson()], 'replyTo': replyTo, 'createdAt': createdAt.toIso8601String()};
 }
 
 class ChatException implements Exception {

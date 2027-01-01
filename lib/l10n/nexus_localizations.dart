@@ -264,6 +264,168 @@ abstract class NexusLocalizations {
   /// **'Delete recording'**
   String get chatDeleteRecording;
 
+  /// Chat: the attach button (screen readers, tooltip).
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file'**
+  String get chatAttach;
+
+  /// Chat: attach menu — pick photos or videos from the gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo or video'**
+  String get chatAttachMedia;
+
+  /// Chat: attach menu — pick any document or file.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get chatAttachFile;
+
+  /// Chat: a picked file is larger than the 10 MB limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Files can be at most 10 MB.'**
+  String get chatFileTooLarge;
+
+  /// Chat: more than 10 files were picked; only the first 10 are sent.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send up to 10 files at once.'**
+  String get chatTooManyFiles;
+
+  /// Chat: the server refused the file's type (or the virus scanner blocked it).
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be sent. Send an image, video, audio, PDF, text or Office document.'**
+  String get chatFileRefused;
+
+  /// Chat: uploading a file failed (network, server).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the file.'**
+  String get chatFileNotSent;
+
+  /// Chat: a received file or picture failed to load or open.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this file.'**
+  String get chatFileUnavailable;
+
+  /// Chat: a picture in a message (screen readers, notification previews).
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// Chat: close the full-screen picture viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get chatClose;
+
+  /// Chat: react to a message (screen readers: the long-press action on a message).
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get chatReact;
+
+  /// Chat: the + button after the quick reactions — opens every emoji.
+  ///
+  /// In en, this message translates to:
+  /// **'More reactions'**
+  String get chatMoreReactions;
+
+  /// Chat: title of the list of who reacted to a message; screen-reader label of a message's reactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions'**
+  String get chatReactions;
+
+  /// Chat: the tab that lists every reaction to a message (followed by the count).
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get chatReactionsAll;
+
+  /// Chat: you, in the list of who reacted.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get chatYou;
+
+  /// Chat: under your own reaction in the list — tapping it takes it back.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to remove'**
+  String get chatTapToRemove;
+
+  /// Chat: who reacted, when their name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get chatSomeone;
+
+  /// Chat: sending a reaction failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not react.'**
+  String get chatReactionFailed;
+
+  /// Chat: copy a message's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get chatCopy;
+
+  /// Chat: a message's text was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get chatCopied;
+
+  /// Chat: the search box of the emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search emoji'**
+  String get chatSearchEmoji;
+
+  /// Chat: the emoji picker's Recent tab, before any emoji was used.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent emoji'**
+  String get chatNoRecentEmoji;
+
+  /// Chat: reply to a message (message menu, screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chatReply;
+
+  /// Chat: close the reply preview above the message box (screen readers, tooltip).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reply'**
+  String get chatCancelReply;
+
+  /// Chat: a quoted message that was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was deleted'**
+  String get chatMessageDeleted;
+
+  /// Chat: a quoted video (when it has no caption).
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get chatVideo;
+
+  /// Chat: a quoted message that can't be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Message not available'**
+  String get chatQuoteUnavailable;
+
   /// Android notification channel for chat messages.
   ///
   /// In en, this message translates to:

@@ -108,6 +108,114 @@
   "@chatDeleteRecording": {
     "description": "Chat: discard a locked voice recording (screen readers)."
   },
+  "chatAttach": "Attach a file",
+  "@chatAttach": {
+    "description": "Chat: the attach button (screen readers, tooltip)."
+  },
+  "chatAttachMedia": "Photo or video",
+  "@chatAttachMedia": {
+    "description": "Chat: attach menu — pick photos or videos from the gallery."
+  },
+  "chatAttachFile": "File",
+  "@chatAttachFile": {
+    "description": "Chat: attach menu — pick any document or file."
+  },
+  "chatFileTooLarge": "Files can be at most 10 MB.",
+  "@chatFileTooLarge": {
+    "description": "Chat: a picked file is larger than the 10 MB limit."
+  },
+  "chatTooManyFiles": "You can send up to 10 files at once.",
+  "@chatTooManyFiles": {
+    "description": "Chat: more than 10 files were picked; only the first 10 are sent."
+  },
+  "chatFileRefused": "This file can't be sent. Send an image, video, audio, PDF, text or Office document.",
+  "@chatFileRefused": {
+    "description": "Chat: the server refused the file's type (or the virus scanner blocked it)."
+  },
+  "chatFileNotSent": "Could not send the file.",
+  "@chatFileNotSent": {
+    "description": "Chat: uploading a file failed (network, server)."
+  },
+  "chatFileUnavailable": "Could not open this file.",
+  "@chatFileUnavailable": {
+    "description": "Chat: a received file or picture failed to load or open."
+  },
+  "chatPhoto": "Photo",
+  "@chatPhoto": {
+    "description": "Chat: a picture in a message (screen readers, notification previews)."
+  },
+  "chatClose": "Close",
+  "@chatClose": {
+    "description": "Chat: close the full-screen picture viewer."
+  },
+  "chatReact": "React",
+  "@chatReact": {
+    "description": "Chat: react to a message (screen readers: the long-press action on a message)."
+  },
+  "chatMoreReactions": "More reactions",
+  "@chatMoreReactions": {
+    "description": "Chat: the + button after the quick reactions — opens every emoji."
+  },
+  "chatReactions": "Reactions",
+  "@chatReactions": {
+    "description": "Chat: title of the list of who reacted to a message; screen-reader label of a message's reactions."
+  },
+  "chatReactionsAll": "All",
+  "@chatReactionsAll": {
+    "description": "Chat: the tab that lists every reaction to a message (followed by the count)."
+  },
+  "chatYou": "You",
+  "@chatYou": {
+    "description": "Chat: you, in the list of who reacted."
+  },
+  "chatTapToRemove": "Tap to remove",
+  "@chatTapToRemove": {
+    "description": "Chat: under your own reaction in the list — tapping it takes it back."
+  },
+  "chatSomeone": "Someone",
+  "@chatSomeone": {
+    "description": "Chat: who reacted, when their name is unknown."
+  },
+  "chatReactionFailed": "Could not react.",
+  "@chatReactionFailed": {
+    "description": "Chat: sending a reaction failed."
+  },
+  "chatCopy": "Copy",
+  "@chatCopy": {
+    "description": "Chat: copy a message's text."
+  },
+  "chatCopied": "Copied",
+  "@chatCopied": {
+    "description": "Chat: a message's text was copied."
+  },
+  "chatSearchEmoji": "Search emoji",
+  "@chatSearchEmoji": {
+    "description": "Chat: the search box of the emoji picker."
+  },
+  "chatNoRecentEmoji": "No recent emoji",
+  "@chatNoRecentEmoji": {
+    "description": "Chat: the emoji picker's Recent tab, before any emoji was used."
+  },
+  "chatReply": "Reply",
+  "@chatReply": {
+    "description": "Chat: reply to a message (message menu, screen readers)."
+  },
+  "chatCancelReply": "Cancel reply",
+  "@chatCancelReply": {
+    "description": "Chat: close the reply preview above the message box (screen readers, tooltip)."
+  },
+  "chatMessageDeleted": "This message was deleted",
+  "@chatMessageDeleted": {
+    "description": "Chat: a quoted message that was deleted."
+  },
+  "chatVideo": "Video",
+  "@chatVideo": {
+    "description": "Chat: a quoted video (when it has no caption)."
+  },
+  "chatQuoteUnavailable": "Message not available",
+  "@chatQuoteUnavailable": {
+    "description": "Chat: a quoted message that can't be loaded."
+  },
   "chatNotificationChannel": "Messages",
   "@chatNotificationChannel": {
     "description": "Android notification channel for chat messages."

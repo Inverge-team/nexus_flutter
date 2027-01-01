@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import 'chat_files.dart';
+import 'chat_models.dart';
 import 'voice_message.dart';
 
 /// Colours the composer draws with (from the chat theme).
@@ -45,7 +47,17 @@ class ChatComposerTexts {
     required this.deleteRecording,
     required this.micDenied,
     required this.voiceNotSent,
+    this.attach = '',
+    this.attachMedia = '',
+    this.attachFile = '',
+    this.fileTooLarge = '',
+    this.tooManyFiles = '',
+    this.fileRefused = '',
+    this.fileNotSent = '',
   });
+
+  /// The attach button and its messages (used only with [ChatComposer.onSendFiles]).
+  final String attach, attachMedia, attachFile, fileTooLarge, tooManyFiles, fileRefused, fileNotSent;
   final String hint,
       send,
       recordVoice,
@@ -70,6 +82,10 @@ class ChatComposer extends StatefulWidget {
     required this.onChanged,
     required this.onSendText,
     required this.onSendVoice,
+    this.onSendFiles,
+    this.pickFiles = pickChatFiles,
+    this.replyPreview,
+    this.focusNode,
   });
 
   final TextEditingController controller;
@@ -81,6 +97,20 @@ class ChatComposer extends StatefulWidget {
 
   /// Upload and send a finished recording; throw to report a failure.
   final Future<void> Function(Uint8List bytes) onSendVoice;
+
+  /// Upload and send picked files as one message; throw to report a failure.
+  /// Null hides the attach button.
+  final Future<void> Function(List<ChatAttachment> files)? onSendFiles;
+
+  /// Shows the system picker (gallery when `media`, else documents).
+  final Future<PickedFiles?> Function({required bool media}) pickFiles;
+
+  /// What the next message replies to — shown on top of the message box
+  /// (text, voice messages and files all go as the reply).
+  final Widget? replyPreview;
+
+  /// The message box's focus (the chat focuses it when a reply starts).
+  final FocusNode? focusNode;
 
   @override
   State<ChatComposer> createState() => ChatComposerState();
@@ -271,6 +301,64 @@ class ChatComposerState extends State<ChatComposer> {
     if (mounted) setState(() {});
   }
 
+  // ── files ───────────────────────────────────────────────────────────────
+
+  Future<void> _attach() async {
+    final st = widget.style;
+    final t = widget.texts;
+    FocusScope.of(context).unfocus();
+    final media = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Iconsax.gallery_copy, color: st.primary),
+              title: Text(t.attachMedia),
+              onTap: () => Navigator.of(ctx).pop(true),
+            ),
+            ListTile(
+              leading: Icon(Iconsax.document_text_copy, color: st.primary),
+              title: Text(t.attachFile),
+              onTap: () => Navigator.of(ctx).pop(false),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (media == null || !mounted) return;
+    final PickedFiles? picked;
+    try {
+      picked = await widget.pickFiles(media: media);
+    } catch (e) {
+      debugPrint('NexusChatView: the file picker failed: $e');
+      if (mounted) _say(t.fileNotSent, error: true);
+      return;
+    }
+    if (picked == null || !mounted) return;
+    if (picked.tooLarge > 0) {
+      _say(t.fileTooLarge, error: true);
+    } else if (picked.tooMany) {
+      _say(t.tooManyFiles, error: true);
+    }
+    if (picked.files.isEmpty) return;
+    setState(() => _uploading++);
+    try {
+      await widget.onSendFiles!(picked.files);
+    } catch (e) {
+      debugPrint('NexusChatView: could not send the file: $e');
+      if (mounted) {
+        final refused = e is ChatException && (e.status == 400 || e.status == 413 || e.status == 415);
+        _say(e is ChatException && e.code == 'file_too_large' ? t.fileTooLarge : (refused ? t.fileRefused : t.fileNotSent), error: true);
+      }
+    } finally {
+      if (mounted) setState(() => _uploading--);
+    }
+  }
+
   // ── drawing ─────────────────────────────────────────────────────────────
 
   static String _clock(Duration d) =>
@@ -313,6 +401,11 @@ class ChatComposerState extends State<ChatComposer> {
               ],
             ),
           ),
+        if (widget.replyPreview != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
+            child: widget.replyPreview!,
+          ),
         if (_mode == _Mode.locked)
           _lockedPanel(st, t)
         else
@@ -327,6 +420,19 @@ class ChatComposerState extends State<ChatComposer> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
+                    if (widget.onSendFiles != null && _mode == _Mode.idle)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 2),
+                        child: SizedBox(
+                          width: 44,
+                          height: 48,
+                          child: IconButton(
+                            tooltip: t.attach,
+                            onPressed: widget.enabled ? _attach : null,
+                            icon: Icon(Iconsax.paperclip_2_copy, color: st.muted),
+                          ),
+                        ),
+                      ),
                     Expanded(
                       child: switch (_mode) {
                         _Mode.holding || _Mode.starting => _holdingBar(st, t),
@@ -353,6 +459,7 @@ class ChatComposerState extends State<ChatComposer> {
 
   Widget _textField(ChatComposerStyle st, ChatComposerTexts t) => TextField(
     controller: widget.controller,
+    focusNode: widget.focusNode,
     enabled: widget.enabled,
     minLines: 1,
     maxLines: 5,

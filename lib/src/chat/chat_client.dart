@@ -253,6 +253,51 @@ class NexusChat {
     _changes.add(null);
   }
 
+  /// The message [eventId] of a conversation — a loaded one, or one fetched
+  /// earlier with [loadQuoted]. Null when not known yet.
+  ChatEvent? message(String threadId, String eventId) => _threads[threadId]?.events[eventId] ?? _quoted['$threadId/$eventId'];
+
+  /// The message a reply quotes, when it isn't among the loaded messages:
+  /// fetched once by its position ([ChatEvent.replyToSeq]) and kept aside
+  /// (it doesn't appear in [messages]). Null if it can't be found.
+  Future<ChatEvent?> loadQuoted(String threadId, String eventId, int? seq) {
+    final known = message(threadId, eventId);
+    if (known != null) return Future.value(known);
+    if (seq == null || seq < 1) return Future.value(null);
+    return _quoting['$threadId/$eventId'] ??= () async {
+      try {
+        final r = await _request('GET', '/threads/${Uri.encodeComponent(threadId)}/events?after=${seq - 1}&limit=1') as Map;
+        for (final e in (r['events'] as List)) {
+          final ev = ChatEvent.fromJson(Map<String, dynamic>.from(e as Map));
+          if (ev.id == eventId) {
+            _quoted['$threadId/$eventId'] = ev;
+            _changes.add(null);
+            return ev;
+          }
+        }
+        return null;
+      } finally {
+        _quoting.remove('$threadId/$eventId');
+      }
+    }();
+  }
+
+  final Map<String, ChatEvent> _quoted = {};
+  final Map<String, Future<ChatEvent?>> _quoting = {};
+
+  /// Load older messages until message [seq] is among [messages] (to jump to
+  /// a quoted message). False when it can't be reached.
+  Future<bool> loadUntil(String threadId, int seq, {int maxPages = 20}) async {
+    for (var i = 0; i < maxPages; i++) {
+      final t = _threads[threadId];
+      if (t == null) return false;
+      if (t.events.values.any((e) => e.seq <= seq)) return true;
+      if (!t.hasOlder) return false;
+      await loadOlder(threadId, limit: 100);
+    }
+    return false;
+  }
+
   /// Full URL of a file link from a [ChatFile].
   String fileUrl(ChatFile f) => '$baseUrl${f.url ?? ''}';
 
@@ -275,10 +320,12 @@ class NexusChat {
 
   /// Queue a message; it is delivered in the background (see [pending]).
   /// [threadId] = a conversation id, or `support` to write to the team.
-  PendingMessage send(String threadId, {String? text, List<String> fileIds = const [], String? replyTo}) {
+  PendingMessage send(String threadId, {String? text, List<String> fileIds = const [], String? replyTo}) => _enqueue(threadId, text: text, fileIds: fileIds, replyTo: replyTo);
+
+  PendingMessage _enqueue(String threadId, {String? text, List<String> fileIds = const [], List<ChatFile> files = const [], String? replyTo}) {
     final t = text?.trim();
     if ((t == null || t.isEmpty) && fileIds.isEmpty) throw ArgumentError('text or fileIds is required');
-    final p = PendingMessage(clientId: _newId(), threadId: threadId, text: (t?.isEmpty ?? true) ? null : t, fileIds: fileIds, replyTo: replyTo, createdAt: DateTime.now());
+    final p = PendingMessage(clientId: _newId(), threadId: threadId, text: (t?.isEmpty ?? true) ? null : t, fileIds: fileIds, files: files, replyTo: replyTo, createdAt: DateTime.now());
     _outbox.add(p);
     unawaited(_persist());
     _changes.add(null);
@@ -304,18 +351,87 @@ class NexusChat {
     _changes.add(null);
   }
 
-  /// Upload a file (≤ 10 MB) and get its id for [send].
+  /// The largest file the server accepts (10 MB).
+  static const maxFileBytes = 10 * 1024 * 1024;
+
+  /// The most files one message can carry.
+  static const maxFilesPerMessage = 10;
+
   /// Send a recorded voice message ([bytes] of an `.m4a` / AAC file, or any
   /// audio the API accepts). It is uploaded now — this throws when the upload
   /// fails — then delivered like any message (see [pending]).
-  Future<PendingMessage> sendVoice(String threadId, Uint8List bytes, {String fileName = 'voice.m4a'}) async {
-    final fileId = await upload(bytes, fileName);
-    return send(threadId, fileIds: [fileId]);
+  Future<PendingMessage> sendVoice(String threadId, Uint8List bytes, {String fileName = 'voice.m4a', String? replyTo}) =>
+      sendFiles(threadId, [ChatAttachment(bytes, fileName)], replyTo: replyTo);
+
+  /// Send one file — an image, video, audio, PDF, text/CSV or Office document
+  /// (`.docx`, `.xlsx`, `.pptx`) of at most [maxFileBytes] — with an optional
+  /// [caption]. See [sendFiles].
+  Future<PendingMessage> sendFile(String threadId, Uint8List bytes, String fileName, {String? caption, String? replyTo}) =>
+      sendFiles(threadId, [ChatAttachment(bytes, fileName)], caption: caption, replyTo: replyTo);
+
+  /// Send up to [maxFilesPerMessage] files as ONE message, with an optional
+  /// [caption]. The files are uploaded now — this throws a [ChatException]
+  /// when one is too large (`file_too_large`), of a type the server refuses,
+  /// or can't be uploaded; nothing is sent then. The message itself is then
+  /// delivered like any other (see [pending]), offline included.
+  Future<PendingMessage> sendFiles(String threadId, List<ChatAttachment> files, {String? caption, String? replyTo}) async {
+    if (files.isEmpty) throw ArgumentError('files is empty');
+    if (files.length > maxFilesPerMessage) throw ChatException('At most $maxFilesPerMessage files per message.', 400, code: 'too_many_files');
+    for (final f in files) {
+      _checkSize(f.bytes);
+    }
+    final uploaded = <ChatFile>[];
+    for (final f in files) {
+      uploaded.add(await uploadFile(f.bytes, f.name));
+    }
+    return _enqueue(threadId, text: caption, fileIds: [for (final f in uploaded) f.id], files: uploaded, replyTo: replyTo);
   }
 
-  Future<String> upload(Uint8List bytes, String fileName) async {
+  /// Upload a file (≤ [maxFileBytes]) and get its id for [send].
+  Future<String> upload(Uint8List bytes, String fileName) async => (await uploadFile(bytes, fileName)).id;
+
+  /// Upload a file (≤ [maxFileBytes]); the result's `id` goes in [send]'s `fileIds`.
+  /// The server keeps an upload that is never sent for about a day.
+  Future<ChatFile> uploadFile(Uint8List bytes, String fileName) async {
+    _checkSize(bytes);
     final r = await _request('POST', '/uploads?filename=${Uri.encodeComponent(fileName)}', bytes: bytes) as Map;
-    return r['id'] as String;
+    return ChatFile(
+      id: r['id'] as String,
+      name: r['name'] as String? ?? fileName,
+      mime: r['mime'] as String? ?? 'application/octet-stream',
+      size: (r['size'] as num?)?.toInt() ?? bytes.length,
+      kind: r['kind'] as String? ?? 'document',
+    );
+  }
+
+  static void _checkSize(Uint8List bytes) {
+    if (bytes.isEmpty) throw ChatException('That file is empty.', 400, code: 'file_empty');
+    if (bytes.length > maxFileBytes) throw ChatException('Files are at most 10 MB.', 413, code: 'file_too_large');
+  }
+
+  /// A working link to [file] of message [eventId]: its own link while that
+  /// is valid for another minute, otherwise a freshly signed one. Null if the
+  /// file is gone. The link needs no sign-in — don't share it.
+  Future<String?> fileLink(String threadId, String eventId, ChatFile file) async {
+    final exp = file.expiresAt;
+    if (file.url != null && (exp == null || exp.isAfter(DateTime.now().add(const Duration(minutes: 1))))) return fileUrl(file);
+    final fresh = await refreshFile(threadId, eventId, file.id);
+    return fresh?.url == null ? null : fileUrl(fresh!);
+  }
+
+  /// Download [file] of message [eventId] (e.g. to save or share it).
+  /// Throws a [ChatException] when it can't be fetched.
+  Future<Uint8List> downloadFile(String threadId, String eventId, ChatFile file) async {
+    final link = await fileLink(threadId, eventId, file);
+    if (link == null) throw ChatException('This file is no longer available.', 404, code: 'not_found');
+    final http.Response r;
+    try {
+      r = await _http.get(Uri.parse(link));
+    } catch (e) {
+      throw ChatException('$e', 0);
+    }
+    if (r.statusCode != 200) throw ChatException('Could not download the file.', r.statusCode);
+    return r.bodyBytes;
   }
 
   Future<void> markRead(String threadId) async {
@@ -325,6 +441,43 @@ class NexusChat {
     t.view = t.view.copyWith(lastReadSeq: seq, unread: 0);
     _changes.add(null);
     await _request('POST', '/threads/${Uri.encodeComponent(threadId)}/read', body: {'seq': seq}).catchError((_) => null);
+  }
+
+  /// React to message [eventId] with one emoji — any emoji; one reaction per
+  /// person, a new one replaces yours. `null` takes yours back. Shown at once
+  /// (and undone if the server refuses — this then throws a [ChatException]).
+  /// Everyone in the conversation sees it live; in a support chat, your team.
+  Future<void> react(String threadId, String eventId, String? emoji) async {
+    final t = _threads[threadId];
+    final m = t?.events[eventId];
+    final me = _user?.id;
+    final clean = (emoji == null || emoji.trim().isEmpty) ? null : emoji.trim();
+    if (t != null && m != null && me != null) {
+      if (m.reactionOf(me) == clean) return;
+      t.events[eventId] = _withReactions(m, [
+        ...m.reactions.where((r) => !r.isBy(me)),
+        if (clean != null) ChatReaction(emoji: clean, authorKind: 'user', authorId: me, authorName: _user?.name, at: DateTime.now()),
+      ]);
+      _changes.add(null);
+    }
+    final path = '/threads/${Uri.encodeComponent(threadId)}/messages/${Uri.encodeComponent(eventId)}/reaction';
+    try {
+      final r = clean == null ? await _request('DELETE', path) : await _request('PUT', path, body: {'emoji': clean});
+      final list = r is Map ? r['reactions'] : null;
+      final cur = _threads[threadId]?.events[eventId];
+      if (list is List && cur != null) {
+        _threads[threadId]!.events[eventId] = _withReactions(cur, [for (final x in list) ChatReaction.fromJson(Map<String, dynamic>.from(x as Map))]);
+        _changes.add(null);
+      }
+    } catch (_) {
+      // Put back what was there.
+      final cur = _threads[threadId]?.events[eventId];
+      if (m != null && cur != null) {
+        _threads[threadId]!.events[eventId] = _withReactions(cur, m.reactions);
+        _changes.add(null);
+      }
+      rethrow;
+    }
   }
 
   void typing(String threadId, bool isTyping) {
@@ -477,6 +630,19 @@ class NexusChat {
     if (e.seq <= t.lastSeq && t.events.containsKey(e.id)) return;
     t.lastSeq = max(t.lastSeq, e.seq);
     final target = e.data?['target'] as String?;
+    if (e.type == 'reaction' && target != null) {
+      final m = t.events[target];
+      if (m != null && m.deletedAt == null) {
+        final by = ChatReaction(emoji: '', authorKind: e.authorKind, authorId: e.authorId);
+        t.events[target] = _withReactions(m, [
+          ...m.reactions.where((r) => r.key != by.key),
+          if (e.data?['emoji'] is String && (e.data!['emoji'] as String).isNotEmpty)
+            ChatReaction(emoji: e.data!['emoji'] as String, authorKind: e.authorKind, authorId: e.authorId, authorName: e.authorName, at: e.createdAt),
+        ]);
+      }
+      _changes.add(null);
+      return;
+    }
     if ((e.type == 'edit' || e.type == 'delete') && target != null) {
       final m = t.events[target];
       if (m != null) {
@@ -499,6 +665,14 @@ class NexusChat {
     _messages.add(e);
     _changes.add(null);
   }
+
+  static ChatEvent _withReactions(ChatEvent m, List<ChatReaction> reactions) => ChatEvent.revised(
+        m,
+        text: m.text,
+        editedAt: m.editedAt,
+        deletedAt: m.deletedAt,
+        data: {...?m.data, 'reactions': [for (final r in reactions) r.toJson()]},
+      );
 
   // ── outbox ─────────────────────────────────────────────────────────────
 

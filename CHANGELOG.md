@@ -1,3 +1,51 @@
+## 1.18.0
+### Added — Live Chat: replies
+- Swipe a message towards the end of the line (right; left in RTL) to reply —
+  the arrow follows the finger, a vibration marks the point — or hold it and
+  choose Reply. The message box shows the quoted message (name, text or
+  📷/🎤/file, picture thumbnail) with × to cancel; text, voice messages and
+  files all go as the reply.
+- Replies carry the quote on top; tapping it scrolls to the original (loading
+  older messages when needed) and flashes it. An original that isn't loaded is
+  fetched once by its position and shown.
+- `NexusChat.send/sendFiles/sendVoice(replyTo:)`, `ChatEvent.replyTo` /
+  `replyToSeq`, `NexusChat.message`, `loadQuoted`, `loadUntil`. Screen readers
+  get a Reply action on every message.
+
+### Added — Live Chat: message reactions
+- Hold a message: the chat dims, the message lifts, quick reactions pop up
+  above it (👍 ❤️ 😂 😮 😢 🙏) with **+** for every emoji (search, recents,
+  skin tones), and Copy below it. One reaction per person — a new one
+  replaces yours; tapping your highlighted reaction takes it back.
+- Reactions show in a pill on the bubble's edge (up to three emoji + count);
+  tap it to see who reacted and remove yours. Live for everyone in the
+  conversation; in support chats the team's reaction (one for the team) shows
+  too, and the user's reaction reaches the Agents Workspace.
+- `NexusChat.react(threadId, eventId, emoji)` (null = remove; optimistic,
+  undone if refused), `ChatEvent.reactions` / `reactionOf(userId)`,
+  `ChatReaction`. Message text is no longer selectable in the bubble (holding
+  opens the menu; use Copy).
+- New dependency: `emoji_picker_flutter` (^4.5.4). New texts in every language.
+
+### Added — Live Chat: send photos and files
+- The chat screen has an attach button: photos and videos from the gallery, or
+  documents (images, video, audio, PDF, text/CSV, Word/Excel/PowerPoint), up to
+  10 MB each and 10 per message; text already typed is sent as the caption.
+  iPhone photos/videos are picked as JPEG/H.264 so every device can show them.
+  No permissions or Info.plist entries needed.
+- Received pictures show in the conversation (tap for a full-screen, zoomable
+  viewer); other files show name and size and open in the system viewer.
+  Expired signed links are renewed automatically.
+- `NexusChatView` / `NexusChatScreen` / `Nexus.instance.openChat`: `allowFiles`
+  (default true) and `onOpenFile(file, url)` to open files your own way.
+- `NexusChat.sendFile`, `sendFiles` (one message, optional caption),
+  `uploadFile`, `fileLink`, `downloadFile`, `maxFileBytes`,
+  `maxFilesPerMessage`; `ChatAttachment`; `ChatFile.isImage` / `isVideo` and a
+  public constructor; `PendingMessage.files` (shown while sending, persisted).
+  Too-large files are refused before uploading (`ChatException` code
+  `file_too_large`).
+- New dependencies: `file_picker`, `url_launcher`. New texts in every language.
+
 ## 1.17.1
 ### Fixed — Live Chat with API keys restricted to apps
 - Starting a Live Chat with the API key (`/app-session`) now sends the app's
