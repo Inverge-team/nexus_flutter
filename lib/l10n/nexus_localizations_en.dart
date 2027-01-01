@@ -91,6 +91,88 @@ class NexusLocalizationsEn extends NexusLocalizations {
   String get chatDeleteRecording => 'Delete recording';
 
   @override
+  String get chatAttach => 'Attach a file';
+
+  @override
+  String get chatAttachMedia => 'Photo or video';
+
+  @override
+  String get chatAttachFile => 'File';
+
+  @override
+  String get chatFileTooLarge => 'Files can be at most 10 MB.';
+
+  @override
+  String get chatTooManyFiles => 'You can send up to 10 files at once.';
+
+  @override
+  String get chatFileRefused =>
+      'This file can\'t be sent. Send an image, video, audio, PDF, text or Office document.';
+
+  @override
+  String get chatFileNotSent => 'Could not send the file.';
+
+  @override
+  String get chatFileUnavailable => 'Could not open this file.';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatClose => 'Close';
+
+  @override
+  String get chatReact => 'React';
+
+  @override
+  String get chatMoreReactions => 'More reactions';
+
+  @override
+  String get chatReactions => 'Reactions';
+
+  @override
+  String get chatReactionsAll => 'All';
+
+  @override
+  String get chatYou => 'You';
+
+  @override
+  String get chatTapToRemove => 'Tap to remove';
+
+  @override
+  String get chatSomeone => 'Someone';
+
+  @override
+  String get chatReactionFailed => 'Could not react.';
+
+  @override
+  String get chatCopy => 'Copy';
+
+  @override
+  String get chatCopied => 'Copied';
+
+  @override
+  String get chatSearchEmoji => 'Search emoji';
+
+  @override
+  String get chatNoRecentEmoji => 'No recent emoji';
+
+  @override
+  String get chatReply => 'Reply';
+
+  @override
+  String get chatCancelReply => 'Cancel reply';
+
+  @override
+  String get chatMessageDeleted => 'This message was deleted';
+
+  @override
+  String get chatVideo => 'Video';
+
+  @override
+  String get chatQuoteUnavailable => 'Message not available';
+
+  @override
   String get chatNotificationChannel => 'Messages';
 
   @override

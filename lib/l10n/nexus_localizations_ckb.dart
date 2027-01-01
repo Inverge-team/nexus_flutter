@@ -91,6 +91,89 @@ class NexusLocalizationsCkb extends NexusLocalizations {
   String get chatDeleteRecording => 'سڕینەوەی تۆمار';
 
   @override
+  String get chatAttach => 'هاوپێچکردنی فایل';
+
+  @override
+  String get chatAttachMedia => 'وێنە یان ڤیدیۆ';
+
+  @override
+  String get chatAttachFile => 'فایل';
+
+  @override
+  String get chatFileTooLarge =>
+      'قەبارەی فایل دەبێت لە 10 مێگابایت زیاتر نەبێت.';
+
+  @override
+  String get chatTooManyFiles => 'دەتوانیت لە یەک جاردا تا 10 فایل بنێریت.';
+
+  @override
+  String get chatFileRefused =>
+      'ناتوانرێت ئەم فایلە بنێردرێت. وێنە، ڤیدیۆ، دەنگ، PDF، دەق یان بەڵگەنامەی Office بنێرە.';
+
+  @override
+  String get chatFileNotSent => 'نەتوانرا فایلەکە بنێردرێت.';
+
+  @override
+  String get chatFileUnavailable => 'نەتوانرا ئەم فایلە بکرێتەوە.';
+
+  @override
+  String get chatPhoto => 'وێنە';
+
+  @override
+  String get chatClose => 'داخستن';
+
+  @override
+  String get chatReact => 'کاردانەوە';
+
+  @override
+  String get chatMoreReactions => 'کاردانەوەی زیاتر';
+
+  @override
+  String get chatReactions => 'کاردانەوەکان';
+
+  @override
+  String get chatReactionsAll => 'هەموو';
+
+  @override
+  String get chatYou => 'تۆ';
+
+  @override
+  String get chatTapToRemove => 'بۆ لابردن دەست لێبدە';
+
+  @override
+  String get chatSomeone => 'کەسێک';
+
+  @override
+  String get chatReactionFailed => 'نەتوانرا کاردانەوە بنێردرێت.';
+
+  @override
+  String get chatCopy => 'لەبەرگرتنەوە';
+
+  @override
+  String get chatCopied => 'لەبەرگیرایەوە';
+
+  @override
+  String get chatSearchEmoji => 'گەڕان بۆ ئیمۆجی';
+
+  @override
+  String get chatNoRecentEmoji => 'هیچ ئیمۆجییەکی ئەم دواییە نییە';
+
+  @override
+  String get chatReply => 'وەڵامدانەوە';
+
+  @override
+  String get chatCancelReply => 'هەڵوەشاندنەوەی وەڵام';
+
+  @override
+  String get chatMessageDeleted => 'ئەم نامەیە سڕایەوە';
+
+  @override
+  String get chatVideo => 'ڤیدیۆ';
+
+  @override
+  String get chatQuoteUnavailable => 'نامەکە بەردەست نییە';
+
+  @override
   String get chatNotificationChannel => 'نامەکان';
 
   @override

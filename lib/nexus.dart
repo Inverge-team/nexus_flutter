@@ -93,10 +93,12 @@ export 'src/docstore/docstore.dart' show NexusDocStore;
 export 'src/chat/chat_client.dart' show NexusChat;
 export 'src/chat/chat_notifications.dart' show NexusChatOpen;
 export 'src/chat/chat_view.dart' show NexusChatScreen, NexusChatView, NexusChatTicket, NexusChatTheme, NexusChatStrings;
+export 'src/chat/chat_files.dart' show NexusChatFileOpener, openChatFileExternally;
+export 'src/chat/chat_links.dart' show NexusChatLinkOpener, openChatLinkExternally, chatLinkParts, ChatTextPart;
 export 'l10n/nexus_localizations.dart' show NexusLocalizations;
 export 'src/l10n.dart' show NexusText;
 export 'src/chat/chat_models.dart'
-    show ChatIdentity, ChatConnection, TeamStatus, ChatUser, ChatMember, ChatThread, ChatFile, ChatEvent, PendingMessage, ChatException;
+    show ChatIdentity, ChatConnection, TeamStatus, ChatUser, ChatMember, ChatThread, ChatFile, ChatAttachment, ChatReaction, ChatEvent, PendingMessage, ChatException;
 export 'src/docstore/client.dart' show DocStoreOptions, DocStoreException, DocStoreTokenProvider;
 export 'src/docstore/api.dart'
     show DocStore, CollectionReference, DocumentReference, Query, DocumentSnapshot, QuerySnapshot, DocumentChange, DocumentChangeType, DocumentVersion, FieldValue, Filter, AggregateField, AggregateGroup, WriteBatch, Transaction;

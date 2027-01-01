@@ -92,6 +92,88 @@ class NexusLocalizationsFa extends NexusLocalizations {
   String get chatDeleteRecording => 'حذف ضبط';
 
   @override
+  String get chatAttach => 'پیوست فایل';
+
+  @override
+  String get chatAttachMedia => 'عکس یا ویدیو';
+
+  @override
+  String get chatAttachFile => 'فایل';
+
+  @override
+  String get chatFileTooLarge => 'حجم فایل حداکثر ۱۰ مگابایت است.';
+
+  @override
+  String get chatTooManyFiles => 'در هر بار حداکثر ۱۰ فایل می‌توانید بفرستید.';
+
+  @override
+  String get chatFileRefused =>
+      'این فایل قابل ارسال نیست. تصویر، ویدیو، صدا، PDF، متن یا سند Office بفرستید.';
+
+  @override
+  String get chatFileNotSent => 'ارسال فایل ممکن نشد.';
+
+  @override
+  String get chatFileUnavailable => 'باز کردن این فایل ممکن نشد.';
+
+  @override
+  String get chatPhoto => 'عکس';
+
+  @override
+  String get chatClose => 'بستن';
+
+  @override
+  String get chatReact => 'واکنش';
+
+  @override
+  String get chatMoreReactions => 'واکنش‌های بیشتر';
+
+  @override
+  String get chatReactions => 'واکنش‌ها';
+
+  @override
+  String get chatReactionsAll => 'همه';
+
+  @override
+  String get chatYou => 'شما';
+
+  @override
+  String get chatTapToRemove => 'برای حذف ضربه بزنید';
+
+  @override
+  String get chatSomeone => 'کسی';
+
+  @override
+  String get chatReactionFailed => 'ارسال واکنش ممکن نشد.';
+
+  @override
+  String get chatCopy => 'کپی';
+
+  @override
+  String get chatCopied => 'کپی شد';
+
+  @override
+  String get chatSearchEmoji => 'جستجوی ایموجی';
+
+  @override
+  String get chatNoRecentEmoji => 'ایموجی اخیری نیست';
+
+  @override
+  String get chatReply => 'پاسخ';
+
+  @override
+  String get chatCancelReply => 'لغو پاسخ';
+
+  @override
+  String get chatMessageDeleted => 'این پیام حذف شد';
+
+  @override
+  String get chatVideo => 'ویدیو';
+
+  @override
+  String get chatQuoteUnavailable => 'پیام در دسترس نیست';
+
+  @override
   String get chatNotificationChannel => 'پیام‌ها';
 
   @override
