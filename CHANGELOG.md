@@ -1,3 +1,13 @@
+## 1.19.0
+### Added — Live Chat: clickable links (opt-in)
+- `clickableLinks` on `NexusChatView` / `NexusChatScreen` /
+  `Nexus.instance.openChat` (default **false** — links stay plain text):
+  `https://…`, `www.…`, bare domains and emails become tappable (browser, or
+  the mail app); `onOpenLink(uri)` to open them your own way. Only
+  http/https/mailto links, never with credentials.
+- `chatLinkParts` / `ChatTextPart` for custom UIs (same rule as the website
+  widget and the Agents Workspace).
+
 ## 1.18.0
 ### Added — Live Chat: replies
 - Swipe a message towards the end of the line (right; left in RTL) to reply —

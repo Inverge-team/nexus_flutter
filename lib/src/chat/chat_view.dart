@@ -20,6 +20,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../nexus.dart';
 import 'chat_client.dart';
 import 'chat_files.dart';
+import 'chat_links.dart';
 import 'chat_models.dart';
 import 'chat_composer.dart';
 import 'chat_reactions.dart';
@@ -398,12 +399,12 @@ class NexusChatStrings {
 ///   * `NexusChatScreen.openThread(context, chat: myChat, threadId: id)` — on a
 ///     [NexusChat] you already run
 class NexusChatScreen extends StatefulWidget {
-  const NexusChatScreen({super.key, required NexusChat this.chat, required String this.threadId, this.title, this.subtitle, this.avatarUrl, this.theme, this.strings, this.onCall, this.callIcon, this.actions, this.allowFiles = true, this.onOpenFile})
+  const NexusChatScreen({super.key, required NexusChat this.chat, required String this.threadId, this.title, this.subtitle, this.avatarUrl, this.theme, this.strings, this.onCall, this.callIcon, this.actions, this.allowFiles = true, this.onOpenFile, this.clickableLinks = false, this.onOpenLink})
       : ticket = null,
         baseUrl = null,
         errorText = null;
 
-  const NexusChatScreen.ticket({super.key, required Future<NexusChatTicket> Function() this.ticket, this.baseUrl, this.title, this.subtitle, this.avatarUrl, this.theme, this.strings, this.errorText, this.onCall, this.callIcon, this.actions, this.allowFiles = true, this.onOpenFile})
+  const NexusChatScreen.ticket({super.key, required Future<NexusChatTicket> Function() this.ticket, this.baseUrl, this.title, this.subtitle, this.avatarUrl, this.theme, this.strings, this.errorText, this.onCall, this.callIcon, this.actions, this.allowFiles = true, this.onOpenFile, this.clickableLinks = false, this.onOpenLink})
       : chat = null,
         threadId = null;
 
@@ -437,6 +438,12 @@ class NexusChatScreen extends StatefulWidget {
   /// See [NexusChatView.onOpenFile].
   final NexusChatFileOpener? onOpenFile;
 
+  /// See [NexusChatView.clickableLinks] (off by default).
+  final bool clickableLinks;
+
+  /// See [NexusChatView.onOpenLink].
+  final NexusChatLinkOpener? onOpenLink;
+
   /// Push a chat screen. [ticket] is called to open the chat (and again when
   /// the session needs renewing) — usually one request to your server.
   static Future<void> open(
@@ -454,15 +461,17 @@ class NexusChatScreen extends StatefulWidget {
     List<Widget>? actions,
     bool allowFiles = true,
     NexusChatFileOpener? onOpenFile,
+    bool clickableLinks = false,
+    NexusChatLinkOpener? onOpenLink,
   }) =>
       Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => NexusChatScreen.ticket(ticket: ticket, baseUrl: baseUrl, title: title, subtitle: subtitle, avatarUrl: avatarUrl, theme: theme, strings: strings, errorText: errorText, onCall: onCall, callIcon: callIcon, actions: actions, allowFiles: allowFiles, onOpenFile: onOpenFile),
+        builder: (_) => NexusChatScreen.ticket(ticket: ticket, baseUrl: baseUrl, title: title, subtitle: subtitle, avatarUrl: avatarUrl, theme: theme, strings: strings, errorText: errorText, onCall: onCall, callIcon: callIcon, actions: actions, allowFiles: allowFiles, onOpenFile: onOpenFile, clickableLinks: clickableLinks, onOpenLink: onOpenLink),
       ));
 
   /// Push a chat screen for a conversation of a [NexusChat] you run yourself.
-  static Future<void> openThread(BuildContext context, {required NexusChat chat, required String threadId, String? title, String? subtitle, String? avatarUrl, NexusChatTheme? theme, NexusChatStrings? strings, VoidCallback? onCall, Widget? callIcon, List<Widget>? actions, bool allowFiles = true, NexusChatFileOpener? onOpenFile}) =>
+  static Future<void> openThread(BuildContext context, {required NexusChat chat, required String threadId, String? title, String? subtitle, String? avatarUrl, NexusChatTheme? theme, NexusChatStrings? strings, VoidCallback? onCall, Widget? callIcon, List<Widget>? actions, bool allowFiles = true, NexusChatFileOpener? onOpenFile, bool clickableLinks = false, NexusChatLinkOpener? onOpenLink}) =>
       Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => NexusChatScreen(chat: chat, threadId: threadId, title: title, subtitle: subtitle, avatarUrl: avatarUrl, theme: theme, strings: strings, onCall: onCall, callIcon: callIcon, actions: actions, allowFiles: allowFiles, onOpenFile: onOpenFile),
+        builder: (_) => NexusChatScreen(chat: chat, threadId: threadId, title: title, subtitle: subtitle, avatarUrl: avatarUrl, theme: theme, strings: strings, onCall: onCall, callIcon: callIcon, actions: actions, allowFiles: allowFiles, onOpenFile: onOpenFile, clickableLinks: clickableLinks, onOpenLink: onOpenLink),
       ));
 
   @override
@@ -473,7 +482,7 @@ class _NexusChatScreenState extends State<NexusChatScreen> {
   final _typing = ValueNotifier<bool>(false);
   NexusChatTicket? _first;
   late final NexusChatView _view = widget.chat != null
-      ? NexusChatView(chat: widget.chat!, threadId: widget.threadId!, theme: widget.theme, strings: widget.strings, onPeerTyping: (t) => _typing.value = t, allowFiles: widget.allowFiles, onOpenFile: widget.onOpenFile)
+      ? NexusChatView(chat: widget.chat!, threadId: widget.threadId!, theme: widget.theme, strings: widget.strings, onPeerTyping: (t) => _typing.value = t, allowFiles: widget.allowFiles, onOpenFile: widget.onOpenFile, clickableLinks: widget.clickableLinks, onOpenLink: widget.onOpenLink)
       : NexusChatView.ticket(
           ticket: () async {
             final t = await widget.ticket!();
@@ -487,6 +496,8 @@ class _NexusChatScreenState extends State<NexusChatScreen> {
           onPeerTyping: (t) => _typing.value = t,
           allowFiles: widget.allowFiles,
           onOpenFile: widget.onOpenFile,
+          clickableLinks: widget.clickableLinks,
+          onOpenLink: widget.onOpenLink,
         );
 
   @override
@@ -558,12 +569,12 @@ class _NexusChatScreenState extends State<NexusChatScreen> {
 ///   * `NexusChatView.ticket(ticket: …)` — the view opens and closes its own
 ///     chat from a ticket your server returns
 class NexusChatView extends StatefulWidget {
-  const NexusChatView({super.key, required NexusChat this.chat, required String this.threadId, this.theme, this.strings, this.onPeerTyping, this.allowFiles = true, this.onOpenFile})
+  const NexusChatView({super.key, required NexusChat this.chat, required String this.threadId, this.theme, this.strings, this.onPeerTyping, this.allowFiles = true, this.onOpenFile, this.clickableLinks = false, this.onOpenLink})
       : ticket = null,
         baseUrl = null,
         errorText = null;
 
-  const NexusChatView.ticket({super.key, required Future<NexusChatTicket> Function() this.ticket, this.baseUrl, this.theme, this.strings, this.errorText, this.onPeerTyping, this.allowFiles = true, this.onOpenFile})
+  const NexusChatView.ticket({super.key, required Future<NexusChatTicket> Function() this.ticket, this.baseUrl, this.theme, this.strings, this.errorText, this.onPeerTyping, this.allowFiles = true, this.onOpenFile, this.clickableLinks = false, this.onOpenLink})
       : chat = null,
         threadId = null;
 
@@ -589,6 +600,15 @@ class NexusChatView extends StatefulWidget {
   /// about an hour. Default: the system's browser / viewer. Pictures open in
   /// the built-in full-screen viewer and don't call this.
   final NexusChatFileOpener? onOpenFile;
+
+  /// Make links in messages tappable (`https://…`, `www.…`, `example.com`,
+  /// emails). Off by default: messages show links as plain text.
+  final bool clickableLinks;
+
+  /// Open a tapped link yourself (e.g. an in-app browser, or block some
+  /// sites). Default: the browser, or the mail app for emails. Only used with
+  /// [clickableLinks].
+  final NexusChatLinkOpener? onOpenLink;
 
   @override
   State<NexusChatView> createState() => _NexusChatViewState();
@@ -819,6 +839,9 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
     ];
   }
 
+  /// How a tapped link opens — null keeps links plain text (the default).
+  NexusChatLinkOpener? get _linkOpener => widget.clickableLinks ? (widget.onOpenLink ?? openChatLinkExternally) : null;
+
   // ── replies ───────────────────────────────────────────────────────────
 
   void _startReply(ChatEvent m) {
@@ -1028,7 +1051,7 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
                             padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                             children: [
                               for (final p in pending.reversed)
-                                _Bubble(theme: th, text: _pendingText(p, s), quote: p.replyTo == null || id == null ? null : _quote(chat, id, p.replyTo!, null, !p.failed, th, s), attachments: _pendingAttachments(p, th), mine: true, footer: p.failed ? ((p.error?.isNotEmpty ?? false) ? '${s.notSent}\n${p.error}' : s.notSent) : s.sending, failed: p.failed, onTap: p.failed ? () => chat.retry(p.clientId) : null),
+                                _Bubble(theme: th, text: _pendingText(p, s), onOpenLink: _linkOpener, quote: p.replyTo == null || id == null ? null : _quote(chat, id, p.replyTo!, null, !p.failed, th, s), attachments: _pendingAttachments(p, th), mine: true, footer: p.failed ? ((p.error?.isNotEmpty ?? false) ? '${s.notSent}\n${p.error}' : s.notSent) : s.sending, failed: p.failed, onTap: p.failed ? () => chat.retry(p.clientId) : null),
                               for (final m in messages.reversed)
                                 KeyedSubtree(
                                   key: _rowKeys.putIfAbsent(m.id, GlobalKey.new),
@@ -1046,6 +1069,7 @@ class _NexusChatViewState extends State<NexusChatView> with WidgetsBindingObserv
                                   text: m.deletedAt != null ? '—' : (m.text ?? ''),
                                   quote: m.replyTo == null || id == null || m.deletedAt != null ? null : _quote(chat, id, m.replyTo!, m.replyToSeq, m.authorKind == 'user' && m.authorId == me, th, s),
                                   replyLabel: s.reply!,
+                                  onOpenLink: _linkOpener,
                                   onReply: id == null || m.deletedAt != null ? null : () => _startReply(m),
                                   attachments: id == null ? const [] : _attachments(chat, id, m, m.authorKind == 'user' && m.authorId == me, th, s),
                                   mine: m.authorKind == 'user' && m.authorId == me,
@@ -1152,6 +1176,7 @@ class _Bubble extends StatelessWidget {
     this.quote,
     this.replyLabel,
     this.onReply,
+    this.onOpenLink,
   });
 
   final _ResolvedTheme theme;
@@ -1184,11 +1209,18 @@ class _Bubble extends StatelessWidget {
   final String? replyLabel;
   final VoidCallback? onReply;
 
+  /// Tapping a link in the text; null = links stay plain text.
+  final NexusChatLinkOpener? onOpenLink;
+
   @override
   Widget build(BuildContext context) {
     final r = Radius.circular(theme.radius);
     const small = Radius.circular(4);
     final fg = mine && !failed ? theme.onPrimary : theme.text;
+    final open = onOpenLink;
+    final body = open == null
+        ? Text(text, style: TextStyle(fontSize: 15, color: fg))
+        : ChatLinkText(text, style: TextStyle(fontSize: 15, color: fg), linkColor: mine && !failed ? theme.onPrimary : theme.primary, onOpen: open);
     // Plain text: holding a message opens its menu (Copy is there).
     final card = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -1197,14 +1229,14 @@ class _Bubble extends StatelessWidget {
         borderRadius: BorderRadiusDirectional.only(topStart: r, topEnd: r, bottomStart: mine ? r : small, bottomEnd: mine ? small : r),
       ),
       child: attachments.isEmpty && quote == null
-          ? Text(text, style: TextStyle(fontSize: 15, color: fg))
+          ? body
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (quote != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: quote!),
                 ...attachments,
-                if (text.isNotEmpty) Text(text, style: TextStyle(fontSize: 15, color: fg)),
+                if (text.isNotEmpty) body,
               ],
             ),
     );
